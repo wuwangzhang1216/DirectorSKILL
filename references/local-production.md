@@ -2,9 +2,9 @@
 
 Use this path for original code animation, a playable MP4, or a revision of an Animate Shots project. The host agent writes the script, directs the shots and implements the artwork and motion. Rendering is offline. A short brief authorizes these steps if the requested output is a film. A request for just a script, boards or prompts stops at that artifact.
 
-## Workbench or direct production
+## Director for Mac or direct production
 
-For a visual workspace run `python3 "SKILL_DIR/scripts/workbench.py"` and open the printed loopback URL. It uses an authenticated Codex CLI for new films. If asked to make a film in this session, work directly in the project below. Never launch a second workbench or agent from a production job.
+For the Mac application, open Director.app from Applications. To build from source run `macOS/build.sh` at the repository root and open `.build/Director.app`. For a film requested in this agent session, work directly in the project below. Never launch a nested agent or app from a production job.
 
 Use Python 3.10+, NumPy and Pillow from [requirements.txt](../requirements.txt), and FFmpeg with ffprobe, libx264 and AAC on PATH. Replace SKILL_DIR with the directory containing SKILL.md. For a **new** film only, run `python3 "SKILL_DIR/scripts/studio.py" init myfilm`. For a prepared project, stay in its directory. Keep generated work outside the skill. Use only scene modules you wrote or audited.
 
@@ -52,6 +52,14 @@ def render(f):
         d.ellipse((u-r, v-r, u+r, v+r), color)
     return im
 ~~~
+
+## Continuity and revision
+
+For a sequence, set `"sequence":true` and give each shot a unique ID, a short beat label, and concrete `entry` and `exit` strings. Reuse the previous exit as the next entry. For example, 01 exits with "boat at x=330, moving right at 60 units/s, lamp off". That exact state opens 02. Use the same world, clock and geometry to actually animate the state. A text match alone cannot demonstrate continuity. Inspect the last two and first two frames across each cut. Honor requests for one continuous take with `"single_take":true`.
+
+- Discuss without rendering if requested. Invite changes to shot order, duration, action, staging or story. Carry forward the most recently agreed decisions.
+- For a local modification copy the existing version and .shots cache. Change only the targeted row or fork its scene. Keep the entry, exit, timing and all other rows unchanged. Verify all unaffected keys and reuse flags after the render.
+- For a recut, retain surviving IDs, split 02 into 02a and 02b or merge as needed. Recheck both sides of every changed cut. Retiming can affect later continuous offsets. A revised cut is a new project version. Keep the previous one accessible.
 
 ## Timing, camera and sound
 

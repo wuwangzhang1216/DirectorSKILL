@@ -5,7 +5,7 @@ description: >-
   Direct films and AI video from a story, script, brief, or existing assets. Use for 剧情转剧本、
   导演风格、分镜、制作动画、直接出片, shot planning, blocking, visual continuity, sound, edit plans,
   keyframes, video prompts and QC repair. On request, make an original animated MP4 with the bundled
-  Animate Shots renderer, revise individual shots, or open the local production workbench. Supports
+  Animate Shots renderer, revise individual shots, or use Director for Mac. Supports
   twenty optional director lenses including Spielberg, Hitchcock, Kubrick, Kurosawa, Scorsese,
   Fellini, Bergman, Tarkovsky, Wong Kar-wai, Nolan, Villeneuve, Fincher, Refn, Bi Gan, Zhang Yimou,
   Hou Hsiao-hsien, Park Chan-wook, Malick, Michael Mann and the Coen brothers. Use planning or
@@ -45,7 +45,7 @@ Load *parts* of files, not whole files. The four largest references — `failure
 
 | The user asks for | Mode | Load |
 |---|---|---|
-| "Turn this story into an animated film", "直接出片", "做成 MP4", revise a rendered shot, or launch the workbench | D→H→I→J | [Local production](references/local-production.md) and one named lens, if any. Follow the local route below. |
+| "Turn this story into an animated film", "直接出片", "做成 MP4", revise a rendered shot, discuss a new cut, or launch Director for Mac | D→H→I→J | [Local production](references/local-production.md) and one named lens, if any. Follow the local route below. |
 | "What is this scene really about?" / interpretation | A | — |
 | Beats, structure, "break this into beats" | B | `assets/beat-sheet-template.md` |
 | Visual treatment, director's book, "set the rules" | C | `assets/director-book-template.md`, `references/lighting-and-color.md`, `references/genre-playbooks.md` |
@@ -75,6 +75,8 @@ A full production pass runs the steps in order, with modes attached where they p
 ### From story to playable video
 
 For an actual original animation or local MP4, a request to produce the film opts into the whole local route. From a premise, first write a short, filmable script in the user's language. Preserve a supplied script. Apply one chosen lens to staging, timing, light and sound. At Step 7 use a machine-readable shot plan and implement the action in scene code. Use rendered poses at Step 8 and the local renderer for Steps 9–10. Finish sound, assembly, preview and verification. Deliver the video and editable project. Follow [local production](references/local-production.md) even on a one-line brief. Keep the chat answer short.
+
+Allow repeated discussion before or after a render. A discussion alone changes no files. For revisions, start from the current version and its shot cache. A selected-shot edit keeps every other shot fixed. A whole-film edit may change the script, split, merge or reorder shots and repair adjacent cuts while keeping unaffected material.
 
 For a script alone, stop after the script. For a storyboard, analysis or prompts alone, stay in the requested modes. Respect an explicitly named video service or live-action requirement. Discuss what that service needs if unavailable and never silently substitute a local animation.
 

@@ -7,7 +7,7 @@ on:
       - "assets/**"
       - "scripts/**"
       - "tests/**"
-      - "web/**"
+      - "macOS/**"
       - "references/director_styles/**"
       - "requirements.txt"
       - ".github/workflows/production.yml"
@@ -25,4 +25,10 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
-      - run: node --check web/app.js
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: macOS/build.sh
+      - run: codesign --verify --deep --strict .build/Director.app

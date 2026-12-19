@@ -46,6 +46,19 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(revised["audio"][0]["at"], 19 / 24)
         self.assertEqual(revised["shots"][1]["offset"], 0.75)
 
+    def test_sequence_requires_matching_states(self):
+        data = small()
+        data["sequence"] = True
+        data["shots"][0].update(entry="暗", exit="初亮")
+        data["shots"][1].update(entry="初亮", exit="亮")
+        self.assertEqual(len(director.compile_plan(data)["shots"]), 2)
+        data["shots"][1]["entry"] = "亮"
+        with self.assertRaisesRegex(ValueError, "preceding exit"):
+            director.compile_plan(data)
+        data["shots"].pop()
+        with self.assertRaisesRegex(ValueError, "two connected"):
+            director.compile_plan(data)
+
     def test_fractional_cuts(self):
         data = small()
         data["shots"] = [shot(str(i), seconds=0.1) for i in range(10)]

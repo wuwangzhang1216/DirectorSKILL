@@ -34,6 +34,15 @@ def compile_plan(plan):
     fps = plan["fps"]
     check(type(fps) is int and 1 <= fps <= 120, "fps must be an integer from 1 to 120")
     check(isinstance(plan["shots"], list) and plan["shots"], "Add shots to director.json")
+    if plan.get("sequence"):
+        check(len(plan["shots"]) >= 2, "A sequence needs at least two connected shots")
+        prior = None
+        for row in plan["shots"]:
+            text_fields(row, ["entry", "exit"], row["id"])
+            check(
+                prior is None or row["entry"] == prior, f"{row['id']}: entry must match the preceding exit"
+            )
+            prior = row["exit"]
     film = dict(size=plan["size"], fps=fps, seed=plan.get("seed", 0), shots=[], audio=[])
     start, exact = 0, Decimal(0)
     for row in plan["shots"]:

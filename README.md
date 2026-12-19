@@ -12,23 +12,28 @@ A Codex / Claude Code skill that turns a script, a paragraph of prose, or a sing
 
 ---
 
-## Make an animated short
+## Director for Mac
 
-Enter a story, choose one of the 20 directing styles, set the aspect and duration, and select **开始制作**. The Chinese-language local workbench shows the script, shot plan, key poses, playable draft and final MP4 as they become available. Select a shot to seek to its first frame. Reopen a film from **作品库** or download the video. [Watch the included example](web/pond.mp4).
+[Director.app](macOS) is a native macOS application built with SwiftUI and AVKit. Open it, enter a story or screenplay, choose one of 20 director lenses and press **开始制作** (⌘Return). Use **讨论** first to explore alternative cuts with Codex. Switch between a shot and the full cut during a discussion. Each version keeps a separate conversation while the app is open. Use **按方案制作** or **按方案修改** to apply the agreed plan.
 
-Planning needs no renderer. For new films from the workbench, use an authenticated Codex CLI supporting `exec --ignore-user-config --ephemeral --sandbox workspace-write`, Python 3.10+ and FFmpeg with ffprobe, libx264 and AAC. From the repository root on macOS or Linux run the following.
+The app keeps the script, the shot boundaries and the animation sources together. Select a shot below the player to jump to it. Describe a local change in the field below, or switch to **全片** to revise the script, split or combine shots. A change starts from a copy of the current sources and render cache. The parent remains available through the back button and **作品库**. The folder button opens the editable project in Finder. Press ⌘S to export the movie.
+
+### Build the Mac application
+
+Use macOS 14 or later with Xcode command line tools, Python 3.10+, FFmpeg with ffprobe, libx264 and AAC. For new films and discussion, sign in to a Codex CLI supporting `exec --ignore-user-config --ephemeral --sandbox workspace-write`. Run in the repository root.
 
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
 codex login status
-python3 scripts/workbench.py --open
+macOS/build.sh
+open .build/Director.app
 ```
 
-On macOS you can subsequently double-click [Director.command](Director.command). Keep its terminal open during production. The workbench binds to 127.0.0.1 on port 8765. Use `--port` and `--projects` to change the port and library folder. Default storage is `~/Movies/DirectorSKILL`. Each job has its own folder, metadata and local log. Keep logs private as they can contain prompts and command output. Only enter trusted briefs. The workbench is for a single local user.
+Keep the Python environment in place. The build embeds the skill files, renderer and [sample movie](assets/pond.mp4), and records the local Python executable. Rebuild after updating the skill. This is a locally signed development app. It reads and writes projects under `~/Movies/DirectorSKILL`. Keep project logs private. They can contain briefs and command output.
 
-**What runs where.** Starting a film sends the story to Codex using your existing account and consumes usage. Codex writes and runs original Python scenes in a workspace-write sandbox. The local [Animate Shots](https://github.com/wuwangzhang1216/animate-shots/tree/610a447434df96706b1a1d6582d23d5bfc50d045) engine draws the frames, mixes audio and checks the export. Output is code animation. No cloud video generator or automatic voice actor is included. A job can take several minutes. One job runs at a time with a 30-minute limit. **停止制作** stops the job and keeps its files.
+Codex discussion and production use the signed-in account. Rendering is local. The private child process uses standard input and output. The code animation route uses a workspace-write sandbox for production, with a single active render job and a 30-minute timeout. Use trusted briefs and review scene code before running it manually. Preview and export do not require a new generation.
 
 **Inside an agent**, ask “Use cinematic-director to make a six-second, 16:9 original animated MP4. A tiny ship reaches a silent gate on a salt lake. Use the Villeneuve lens and give me the editable project.” For a plan alone, say so. To render without Codex, run `python3 scripts/studio.py init pond --example koi`, then `python3 pond/studio.py final --jobs 2`. See [the editable shot format and revision workflow](references/local-production.md) and the [upstream license](scripts/LICENSE.animate-shots).
 
@@ -242,8 +247,8 @@ cinematic-director/
 ├── CONTRIBUTING.md                       # How to add directors / adapters / genres / failure codes
 ├── CHANGELOG.md                          # Release history
 ├── LICENSE                               # MIT
-├── scripts/                              # Local shot compiler, renderer and workbench
-├── web/                                  # Browser UI and demo clip
+├── scripts/                              # Local shot compiler, renderer and desktop bridge
+├── macOS/                                # SwiftUI app, native playback and build script
 ├── tests/                                # Offline production tests
 ├── references/
 │   ├── cinematic-language.md             # Shot grammar, lenses, focus, continuity geometry, coverage, format
@@ -312,23 +317,28 @@ The MIT grant covers the skill files. The usage rule above is not a licence cond
 
 一个 Codex / Claude Code skill：把剧本、一段散文或一张关键帧，转化为完整的制作方案——节拍表、导演书、走位、含覆盖策略的分镜表、关键帧提示词、图生视频动作提示词、声音方案、剪辑时间线、连贯性圣经，以及带编码的 QC 修复流程。可叠加 20 位导演风格中的任意一位，作为贯穿全流程的统一镜头。
 
-## 输入剧情，直接出片
+## Mac 原生应用 Director
 
-打开工作台，输入剧情，选一位导演、画幅和时长，点 **开始制作**。可以随进度查看剧本、分镜、关键帧和视频小样。点击镜头跳到切点，从右上角下载 MP4，或从 **作品库** 回看。[播放内置示例《锦鲤夜曲》](web/pond.mp4)。
+打开 [Director.app](macOS)，输入剧情或完整剧本，选择一位导演，点 **开始制作**（⌘Return）。也可以先点 **讨论**，和 Codex 一起推敲剧本与镜头，确定后再制作。在讨论窗口可随时切换镜头与全片，点 **按方案制作** 或 **按方案修改** 才会执行。应用打开期间，每个版本各自保留讨论。
 
-只做导演方案时无需安装渲染器。用工作台创作新片需要已登录的 Codex CLI，支持 `exec --ignore-user-config --ephemeral --sandbox workspace-write`，以及 Python 3.10+、FFmpeg、ffprobe、libx264 和 AAC。macOS 或 Linux 用户在仓库根目录运行以下命令。
+成片下方的镜头可直接跳转。选中某一镜，在下方输入修改要求。需要拆镜、合镜、改剧情时，选择 **全片**。每次修改都沿用原有工程和缓存，另存为新版。通过返回按钮或 **作品库** 回看旧版。点文件夹图标在访达打开工程，按 ⌘S 导出视频。
+
+### 构建 Mac 应用
+
+需要 macOS 14 或更高版本、Xcode 命令行工具、Python 3.10+ 和带 ffprobe、libx264、AAC 的 FFmpeg。创作和讨论需要已登录的 Codex CLI，支持 `exec --ignore-user-config --ephemeral --sandbox workspace-write`。在仓库根目录运行以下命令。
 
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
 codex login status
-python3 scripts/workbench.py --open
+macOS/build.sh
+open .build/Director.app
 ```
 
-以后在 macOS 上也可以双击 [Director.command](Director.command)。制作时保持终端开启。工作台仅监听本机 127.0.0.1，默认端口 8765。工程、元数据和日志保存在 `~/Movies/DirectorSKILL`，可用 `--port` 和 `--projects` 修改。日志可能含剧情和命令输出，请妥善保管。适合本机单人使用，只提交可信剧情。
+应用打包了技能、渲染器和[锦鲤示例](assets/pond.mp4)，采用本机临时签名。保留构建时的 Python 环境，更新技能后重新构建。工程在 `~/Movies/DirectorSKILL`，日志可能包含剧情与命令输出，请妥善保管。
 
-**模型与本机分工**。点击制作会把剧情交给已登录的 Codex，消耗相应账户用量。Codex 在工程写入沙箱中编写并运行原创 Python 场景。[Animate Shots](https://github.com/wuwangzhang1216/animate-shots/tree/610a447434df96706b1a1d6582d23d5bfc50d045) 在本机逐帧绘制、混音和检查成片。交付形式是代码动画，未接入云端视频生成模型或自动配音。制作可能需要几分钟，每次运行一个项目，30 分钟超时。点击 **停止制作** 会保留已有工程。
+讨论和创作会使用当前 Codex 账户额度。应用通过本机子进程调用 Codex，在工程写入沙箱中编写和执行场景代码，本机渲染。单次制作限时 30 分钟。请使用可信剧情，手动运行工程前检查场景代码。回看和导出已有影片不会触发创作。
 
 **直接在助手中使用**。例如「用 cinematic-director，维伦纽瓦风格。盐湖黄昏，一叶小帆穿过从水下升起的黑环。直接生成 6 秒横屏原创动画 MP4，保留工程。」只要方案也可以明确说只写剧本或分镜。离线体验可先运行 `python3 scripts/studio.py init pond --example koi`，再运行 `python3 pond/studio.py final --jobs 2`。[可编辑分镜与改稿流程](references/local-production.md) · [上游许可](scripts/LICENSE.animate-shots)
 
