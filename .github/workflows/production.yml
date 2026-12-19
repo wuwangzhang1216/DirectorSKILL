@@ -1,34 +1,57 @@
 name: production
+
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
-    paths:
-      - "assets/**"
-      - "scripts/**"
-      - "tests/**"
-      - "macOS/**"
-      - "references/director_styles/**"
-      - "requirements.txt"
-      - ".github/workflows/production.yml"
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+# Supersede an older run only for the same PR. Keep main and manual runs independent.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   offline:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -v
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Prepare offline rendering
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get -o Acquire::Retries=3 update
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+          python -m pip install -r requirements.txt
+      - name: Decode the bundled sample
+        run: ffmpeg -nostdin -v error -xerror -i assets/pond.mp4 -map 0:v:0 -map 0:a:0 -f null -
+      - name: Test cancellation, continuity, rendering and decoded revision output
+        run: python -m unittest discover -s tests -v
+
   mac:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - run: macOS/build.sh
-      - run: codesign --verify --deep --strict .build/Director.app
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.14"
+      - name: Compile and sign Director for Mac
+        run: macOS/build.sh
+      - name: Test the packaged worker and verify the bundle after use
+        run: tests/check_bundle.sh

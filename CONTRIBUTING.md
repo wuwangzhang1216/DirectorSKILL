@@ -8,7 +8,7 @@ Thanks for considering a contribution. This skill grows horizontally — more di
 
 ## What this skill is (and is not)
 
-The planning skill loads Markdown at runtime. Its behavior contract is in evals/evals.json. The optional local animation route also includes Python and a native SwiftUI application. After installing the renderer dependencies, run `python3 -m unittest discover -s tests -v` and `macOS/build.sh`. The tests run offline, using a local stub for Codex.
+The planning skill loads Markdown at runtime. Its behavior contract is in evals/evals.json. The optional local animation route also includes Python and a native SwiftUI application. After installing the renderer dependencies, run `python3 -m unittest discover -s tests -v`. This offline suite uses a Codex stub and real FFmpeg. It checks cancellation, then compares decoded frames and audio across shot edits and recuts. On a Mac, run `macOS/build.sh && tests/check_bundle.sh` to exercise the worker inside Director.app and verify its signature after use.
 
 Design goals:
 
@@ -216,7 +216,7 @@ Assertions should be **observable** in the output text (never about hidden reaso
 
 ## Pull request checklist
 
-- [ ] CI is green (markdownlint + links workflows)
+- [ ] All applicable CI checks pass (production, evals, markdownlint and links)
 - [ ] New director: registered in all four places + `风格参数` block filled + shared control scene used + new eval case
 - [ ] New tool adapter: block added, matrix column added, no unhedged version/price/limit claims
 - [ ] Pipeline or mode change: `SKILL.md` step numbers still 1..13 and modes still A..J across every file that references them, `README.md` architecture diagram updated, `CHANGELOG.md` Unreleased section updated
@@ -244,7 +244,7 @@ Issues live at <https://github.com/wuwangzhang1216/DirectorSKILL/issues>. Useful
 
 ## 这个 skill 是什么（不是什么）
 
-导演方案按需加载 Markdown，行为契约见 evals/evals.json。本机动画制作另有 Python 脚本和 Mac 原生应用。安装渲染依赖后，用 `python3 -m unittest discover -s tests -v` 和 `macOS/build.sh` 进行离线测试，测试不会调用真实的 Codex 服务。
+导演方案按需加载 Markdown，行为契约见 evals/evals.json。本机动画制作另有 Python 脚本和 Mac 原生应用。安装渲染依赖后，运行 `python3 -m unittest discover -s tests -v`。离线测试模拟 Codex，实际调用 FFmpeg，检查取消任务的状态，并对比单镜修改和重新拆镜前后的画面及音轨。在 Mac 上运行 `macOS/build.sh && tests/check_bundle.sh`，可测试打包进 Director.app 的制作进程，随后验证签名。
 
 设计目标：
 
@@ -302,7 +302,7 @@ Issues live at <https://github.com/wuwangzhang1216/DirectorSKILL/issues>. Useful
 
 ## PR 检查清单
 
-- [ ] CI 全绿（markdownlint + links）
+- [ ] 所有适用的 CI 检查均已通过（production、evals、markdownlint 和 links）
 - [ ] 加导演 = 4 处登记 + `风格参数` 填满 + 使用统一对照场景 + 新 eval 用例
 - [ ] 加工具适配器 = 段落 + 矩阵列 + 无未加限定的版本/价格/上限声明
 - [ ] 改流水线或模式 = 全库步骤号仍是 1..13、模式仍是 A..J，README 架构图与 CHANGELOG 同步

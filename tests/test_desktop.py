@@ -8,12 +8,53 @@ import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+# The macOS job runs this same suite against the signed bundle's private worker.
+ROOT = Path(os.environ.get("DIRECTOR_TEST_ROOT", Path(__file__).resolve().parents[1]))
+SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from production import STYLES, brief, prompt, validate_revision
+from desktop import dispatch
+from production import STYLES, Productions, brief, prompt, validate_revision
 
 SPEC = dict(story="一封未寄出的信", style="wong_kar_wai", aspect="16:9", seconds=6)
+
+
+class SnapshotTests(unittest.TestCase):
+    def test_cancellation_during_poll(self):
+        # Try to publish cancellation precisely after the film was read, before
+        # the response captures active. Do not rely on the thread scheduler.
+        with TemporaryDirectory() as folder:
+            jobs = Productions(folder)
+            uid = "a" * 32
+            jobs.active = uid
+            jobs.save(dict(SPEC, id=uid, created=1, state="running"))
+            detail = jobs.detail
+
+            def finish():
+                if jobs.lock.acquire(blocking=False):
+                    try:
+                        jobs.save(dict(SPEC, id=uid, created=1, state="cancelled"))
+                        jobs.active = None
+                    finally:
+                        jobs.lock.release()
+
+            def read_then_finish(selected):
+                film = detail(selected)
+                finish()
+                return film
+
+            request = dict(action="select", id=uid)
+            with patch.object(jobs, "detail", read_then_finish):
+                during = dispatch(jobs, request)
+            self.assertEqual(during["film"]["state"], "running")
+            self.assertEqual(during["active"], uid, "Polling stopped while the film still appeared running")
+            self.assertEqual(during["films"][0]["state"], "running")
+            finish()
+            after = dispatch(jobs, request)
+            self.assertIsNone(after["active"])
+            self.assertEqual(after["film"]["state"], "cancelled")
+            self.assertEqual(after["films"][0]["state"], "cancelled")
 
 
 class DesktopTests(unittest.TestCase):

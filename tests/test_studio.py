@@ -125,6 +125,51 @@ class RenderTests(unittest.TestCase):
             f.write("\n# changed\n")
         self.cli("verify", success=False)
 
+    def test_local_change_then_recut_preserves_unaffected_frames_and_audio(self):
+        (self.root / "film.json").unlink()
+        self.data["sequence"] = True
+        self.data["shots"] = [
+            shot("01", frames=8, entry="起", exit="近", audio=[dict(frame=0, kind="bell", dur=1)]),
+            shot("02", frames=8, entry="近", exit="远", offset="timeline"),
+            shot("03", frames=8, entry="远", exit="落", offset="timeline"),
+        ]
+
+        def decode():
+            def stream(selector, fmt):
+                return subprocess.check_output(
+                    ["ffmpeg", "-v", "error", "-i", "out/final.mp4", "-map", selector, "-f", fmt, "-"],
+                    cwd=self.root,
+                    timeout=15,
+                )
+
+            video = stream("0:v:0", "framemd5").splitlines()
+            hashes = [line.rsplit(b",", 1)[1].strip() for line in video if not line.startswith(b"#")]
+            self.assertEqual(len(hashes), 24)
+            audio = stream("0:a:0", "s16le")
+            self.assertTrue(audio)
+            return hashes, audio
+
+        self.assertEqual(self.build(), [])
+        original, audio = decode()
+        self.data["shots"][1]["params"] = dict(sky="#a94732")
+        self.assertEqual(self.build(), ["01", "03"])
+        edited, soundtrack = decode()
+        self.assertEqual(soundtrack, audio)
+        self.assertEqual(edited[:8] + edited[16:], original[:8] + original[16:])
+        self.assertNotEqual(edited[8:16], original[8:16])
+
+        self.data["shots"][1:2] = [
+            shot("02a", frames=4, entry="近", exit="中", offset="timeline", params=dict(sky="#411223")),
+            shot("02b", frames=4, entry="中", exit="远", offset="timeline", params=dict(sky="#114521")),
+        ]
+        self.assertEqual(self.build(), ["01", "03"])
+        recut, soundtrack = decode()
+        self.assertEqual(soundtrack, audio)
+        self.assertEqual(recut[:8] + recut[16:], original[:8] + original[16:])
+        self.assertNotEqual(recut[8:12], edited[8:12])
+        self.assertNotEqual(recut[12:16], edited[12:16])
+        self.cli("verify")
+
     def test_preserve_native_timeline_and_failed_plan(self):
         native = self.root / "film.json"
         original = native.read_bytes()
