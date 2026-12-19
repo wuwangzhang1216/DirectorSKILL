@@ -5,6 +5,7 @@ struct Line: Identifiable {
     let id = UUID()
     let role: String
     let text: String
+    var target: String? = nil
 }
 
 struct Conversation: View {
@@ -14,6 +15,11 @@ struct Conversation: View {
     @State private var busy = false
     @State private var problem = ""
     @FocusState private var focused: Bool
+
+    private var changedShot: Bool {
+        guard let shot = studio.target, let last = studio.lines.last else { return false }
+        return shot != last.target
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -39,7 +45,11 @@ struct Conversation: View {
                     if let id = studio.lines.last?.id { reader.scrollTo(id, anchor: .bottom) }
                 }
             }
-            if !problem.isEmpty { Text(problem).foregroundStyle(.secondary) }
+            if !problem.isEmpty {
+                Text(problem).foregroundStyle(.secondary)
+            } else if changedShot {
+                Text("已切换镜头，先聊聊这一镜的调整。").foregroundStyle(.secondary)
+            }
             HStack(spacing: 12) {
                 TextField("想怎么调整剧情或拆镜？", text: $question, axis: .vertical)
                     .lineLimit(1...5).textFieldStyle(.plain).focused($focused)
@@ -66,7 +76,9 @@ struct Conversation: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(busy || studio.lines.last?.role != "导演" || studio.active != nil || !question.isEmpty)
+                .disabled(
+                    changedShot || busy || studio.lines.last?.role != "导演" || studio.active != nil
+                        || !question.isEmpty)
             }
         }
         .padding(22).frame(width: 540, height: 470)
@@ -88,7 +100,7 @@ struct Conversation: View {
         Task {
             do {
                 let answer = try await studio.discuss()
-                studio.lines.append(Line(role: "导演", text: answer))
+                studio.lines.append(Line(role: "导演", text: answer, target: studio.target))
             } catch {
                 problem = "讨论未完成，请检查 Codex 登录后重试。"
                 question = studio.lines.popLast()?.text ?? ""

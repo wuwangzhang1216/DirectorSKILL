@@ -229,6 +229,7 @@ final class Studio: ObservableObject {
             do {
                 let reply = try JSONDecoder().decode(Response.self, from: line)
                 if let error = reply.error {
+                    if isStarting && conversationID == nil { draft = true }
                     message = error
                     isStarting = false
                     continue
@@ -319,7 +320,7 @@ final class Studio: ObservableObject {
     }
 
     func modify(_ change: String, withDiscussion: Bool = false) {
-        guard let film, film.state == "ready", active == nil else { return }
+        guard let film, film.state == "ready", active == nil, online, !isStarting else { return }
         player.pause()
         isStarting = true
         page = .preview

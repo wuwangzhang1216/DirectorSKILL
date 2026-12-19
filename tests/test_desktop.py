@@ -73,6 +73,8 @@ class DesktopTests(unittest.TestCase):
     def finished(self, uid):
         for _ in range(100):
             reply = self.send("select", id=uid)
+            if reply["film"]["state"] == "running":
+                self.assertEqual(reply["active"], uid)
             if not reply.get("active"):
                 return reply["film"]["state"]
             time.sleep(0.05)

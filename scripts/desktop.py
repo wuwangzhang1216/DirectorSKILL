@@ -33,15 +33,18 @@ def dispatch(jobs, request):
         jobs.cancel(request["id"])
     elif action != "select":
         raise ValueError("Unknown command")
-    films = jobs.list()
-    if not selected:
-        selected = next((item["id"] for item in films if item["state"] in ("ready", "running")), "demo")
-    if selected == "demo":
-        film = timeline(ROOT / "assets", "koi.json")
-        film.update(id="demo", state="ready", size=[960, 540], media=["pond.mp4"])
-    else:
-        film = jobs.detail(selected)
-    response.update(films=films, film=film, active=jobs.active)
+    # Publish one consistent view. A job finishing between reading its metadata and
+    # reading active would otherwise leave the UI showing "running" with polling off.
+    with jobs.lock:
+        films = jobs.list()
+        if not selected:
+            selected = next((item["id"] for item in films if item["state"] in ("ready", "running")), "demo")
+        if selected == "demo":
+            film = timeline(ROOT / "assets", "koi.json")
+            film.update(id="demo", state="ready", size=[960, 540], media=["pond.mp4"])
+        else:
+            film = jobs.detail(selected)
+        response.update(films=films, film=film, active=jobs.active)
     return response
 
 
