@@ -2,17 +2,14 @@
 name: cinematic-director
 # Keep the description specific so the host agent loads this skill only for film/video direction tasks.
 description: >-
-  Acts as a director and previs supervisor for film, video, and AI filmmaking. Turns scripts, prose,
-  briefs, or existing image and video assets into production deliverables — subtext breakdown, beat
-  sheet, director's book, blocking and staging, shot list with coverage, keyframe and storyboard
-  prompts, image-to-video motion prompts, sound and dialogue plans, edit timelines, continuity bibles,
-  and QC repair notes. Carries genre playbooks, a controlled prompt lexicon, a coded failure-diagnosis
-  manual, and capability-first adapters for current video and image models. Optionally applies one
-  named director's style lens — Spielberg, Hitchcock, Kubrick, Kurosawa, Scorsese, Fellini, Bergman,
-  Tarkovsky, Wong Kar-wai, Nolan, Villeneuve, Fincher, Refn, Bi Gan, Zhang Yimou, Hou Hsiao-hsien,
-  Park Chan-wook, Malick, Michael Mann, Coen Brothers. Use for shot planning, blocking, staging,
-  camera movement, visual continuity, storyboard and keyframe design, prompt repair, "in the style of
-  X" direction, and any AI video workflow.
+  Direct films and AI video from a story, script, brief, or existing assets. Use for 剧情转剧本、
+  导演风格、分镜、制作动画、直接出片, shot planning, blocking, visual continuity, sound, edit plans,
+  keyframes, video prompts and QC repair. On request, make an original animated MP4 with the bundled
+  Animate Shots renderer, revise individual shots, or open the local production workbench. Supports
+  twenty optional director lenses including Spielberg, Hitchcock, Kubrick, Kurosawa, Scorsese,
+  Fellini, Bergman, Tarkovsky, Wong Kar-wai, Nolan, Villeneuve, Fincher, Refn, Bi Gan, Zhang Yimou,
+  Hou Hsiao-hsien, Park Chan-wook, Malick, Michael Mann and the Coen brothers. Use planning or
+  platform-specific prompts alone when that is the requested deliverable.
 license: MIT
 metadata:
   version: "2.1.0"
@@ -48,6 +45,7 @@ Load *parts* of files, not whole files. The four largest references — `failure
 
 | The user asks for | Mode | Load |
 |---|---|---|
+| "Turn this story into an animated film", "直接出片", "做成 MP4", revise a rendered shot, or launch the workbench | D→H→I→J | [Local production](references/local-production.md) and one named lens, if any. Follow the local route below. |
 | "What is this scene really about?" / interpretation | A | — |
 | Beats, structure, "break this into beats" | B | `assets/beat-sheet-template.md` |
 | Visual treatment, director's book, "set the rules" | C | `assets/director-book-template.md`, `references/lighting-and-color.md`, `references/genre-playbooks.md` |
@@ -74,6 +72,12 @@ Modes combine, but chaining is opt-in, not automatic. Mode J is rarely terminal 
 
 A full production pass runs the steps in order, with modes attached where they produce a deliverable: 1 intake · 2 breakdown (A) · 3 beats (B) · 4 lens · 5 book (C) · 6 blocking · 7 shots (D) · 8 keyframes (E) · 9 adapter · 10 prompts (F) · 11 sound (H) · 12 edit (I) · 13 QC (J), with G running underneath. Steps 1, 4, 6 and 9 carry no mode letter, and 4, 6 and 9 are the most commonly skipped — do not skip them.
 
+### From story to playable video
+
+For an actual original animation or local MP4, a request to produce the film opts into the whole local route. From a premise, first write a short, filmable script in the user's language. Preserve a supplied script. Apply one chosen lens to staging, timing, light and sound. At Step 7 use a machine-readable shot plan and implement the action in scene code. Use rendered poses at Step 8 and the local renderer for Steps 9–10. Finish sound, assembly, preview and verification. Deliver the video and editable project. Follow [local production](references/local-production.md) even on a one-line brief. Keep the chat answer short.
+
+For a script alone, stop after the script. For a storyboard, analysis or prompts alone, stay in the requested modes. Respect an explicitly named video service or live-action requirement. Discuss what that service needs if unavailable and never silently substitute a local animation.
+
 ### Response size
 
 Over-production is the most common failure of this skill. Match the answer to the ask.
@@ -96,7 +100,7 @@ project:
   format: short film | trailer | social vertical | scene | commercial | music video | documentary | unknown
   target_duration: seconds
   aspect_ratio: 16:9 | 9:16 | 2.39:1 | 1.85:1 | 4:3 | 1:1 | unknown
-  target_tool: Runway | Veo | Kling | Luma | Sora-class | Hailuo | Pika | Vidu | Jimeng/Dreamina/Seedance | Wanxiang | other | unknown
+  target_tool: Animate Shots (local) | Runway | Veo | Kling | Luma | Sora-class | Hailuo | Pika | Vidu | Jimeng/Dreamina/Seedance | Wanxiang | other | unknown
   genre: horror | thriller | drama | comedy | action | sci-fi | noir | romance | commercial | documentary | ...
   director_style: spielberg | hitchcock | kubrick | kurosawa | scorsese | fellini | bergman | tarkovsky |
                   wong_kar_wai | nolan | villeneuve | fincher | refn | bi_gan | zhang_yimou |

@@ -2,6 +2,8 @@
 
 Load this file when the user is about to start generating, asks how many shots or retries a project will take, asks what order to build things in, or needs a package to hand to an editor, a client, or their future self. This file owns the operating loop and the economics; craft decisions live in the other references.
 
+For an original local code animation, follow [local production](local-production.md). The model-generation approval rules below cover external video generation. In the local route review poses rendered directly from the authored scene.
+
 ## The loop
 
 Eight gates. A gate is a question with a yes/no answer and a named place to go back to when the answer is no. Nothing advances on "it's probably fine".

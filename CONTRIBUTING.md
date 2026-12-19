@@ -8,7 +8,7 @@ Thanks for considering a contribution. This skill grows horizontally — more di
 
 ## What this skill is (and is not)
 
-This is a **prompt skill**, not application code. The deliverables are markdown files a Claude-family agent loads at runtime. There is no build step and no traditional test runner — `evals/evals.json` is the behavior contract.
+The planning skill loads Markdown at runtime. Its behavior contract is in evals/evals.json. The optional local animation route also includes Python and a browser UI. After installing the renderer dependencies, run `python3 -m unittest discover -s tests -v` and `node --check web/app.js`. The tests run offline, using a local stub for Codex.
 
 Design goals:
 
@@ -244,7 +244,7 @@ Issues live at <https://github.com/wuwangzhang1216/DirectorSKILL/issues>. Useful
 
 ## 这个 skill 是什么（不是什么）
 
-这是一个 **prompt skill**，不是应用代码。交付物是 markdown 文件，由 Claude 系列 agent 在运行时加载。没有构建步骤，`evals/evals.json` 是行为契约。
+导演方案按需加载 Markdown，行为契约见 evals/evals.json。本机动画制作另有 Python 脚本和浏览器界面。安装渲染依赖后，用 `python3 -m unittest discover -s tests -v` 和 `node --check web/app.js` 进行离线测试，测试不会调用真实的 Codex 服务。
 
 设计目标：
 
