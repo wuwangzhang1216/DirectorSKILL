@@ -11,6 +11,8 @@ Build rows only after the beats exist ([beat sheet](beat-sheet-template.md)) and
 | 01 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | 02 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
+When the requested deliverable includes a local animation, keep the same IDs and decision columns in [the executable plan](../references/local-production.md). The renderer computes the Sec column from the shot lengths.
+
 ## Field dictionary
 
 | Column | Must contain | Good | Bad |

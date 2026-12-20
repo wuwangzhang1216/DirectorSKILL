@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- An optional local production route from a story and a director lens to an editable shot plan, original Python animation, stereo mix and verified MP4. Existing planning and prompt modes stay available.
+- Danru (淡入), a native SwiftUI and AVKit app for Mac with script discussion, connected shots, local revisions, playback and version history. Production uses the signed-in Codex CLI.
+- A bundled [Animate Shots runtime](https://github.com/wuwangzhang1216/animate-shots/tree/610a447434df96706b1a1d6582d23d5bfc50d045), [MIT notice](scripts/LICENSE.animate-shots) and pond example. The integration adds cumulative frame rounding, shot-relative audio, derived timeline protection and recorded-audio change detection.
+- Offline renderer and desktop bridge tests with a separate CI workflow.
+
 ## [2.1.0] - 2026-08-27
 
 An audit release. A full adversarial audit of the package found the content layer sound and the

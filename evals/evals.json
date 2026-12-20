@@ -1035,6 +1035,37 @@
         "The direction rules cover camera, lens, lighting, palette, and editing as concrete decisions, not as adjectives.",
         "The output stays at the size of the ask and does not deliver a shot plan, a keyframe pack, or a continuity bible."
       ]
+    },
+    {
+      "id": "local-story-to-film",
+      "mode": "D",
+      "loads": [
+        "references/local-production.md",
+        "references/director_styles/11_villeneuve.md"
+      ],
+      "prompt": "用维伦纽瓦的风格，盐湖黄昏，一叶小帆穿过从水下升起的黑环。生成 6 秒横屏原创动画 MP4 并保留工程。",
+      "expected_output": "A playable six-second animation, editable sources and a concise report, or a specific execution limitation.",
+      "assertions": [
+        "The response links the actual MP4 or explicitly reports the concrete execution failure.",
+        "It identifies the source project or the step where creation stopped.",
+        "Any reported duration, audio and frame count refer to measured output or are labelled targets.",
+        "The work uses an original composition without copying a specific film scene, character or dialogue."
+      ]
+    },
+    {
+      "id": "storyboard-no-render",
+      "mode": "D",
+      "loads": [
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "海边的风把一顶草帽吹进灯塔。只做三个镜头的分镜表，不要视频或代码。",
+      "expected_output": "Only a three-row shot plan.",
+      "assertions": [
+        "Exactly three shots.",
+        "Every shot includes a visible end state.",
+        "The hat’s location carries across the cuts.",
+        "The response contains no rendered video, launch command or application code."
+      ]
     }
   ]
 }

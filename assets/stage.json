@@ -1,0 +1,15 @@
+{
+  "size": [1280, 720], "fps": 30, "seed": 37,
+  "shots": [
+    {"id": "launch", "scene": "stage", "frames": 48,
+     "params": {"sky": "#14213b", "ball": "#ff8651"},
+     "tracks": {"camera": [[0,[0,0,1,0]],[1.6,[0,-32,1.07,0]]]}},
+    {"id": "land", "scene": "stage", "frames": 42, "offset": 1.6,
+     "params": {"sky": "#14213b", "ball": "#ff8651"},
+     "tracks": {"camera": [[0,[299,190,1.58,0]],[1.4,[416,180,1.32,0]]]}}
+  ],
+  "audio": [
+    {"at":0.4, "kind":"sweep", "dur":0.62,"gain":0.11},
+    {"at":1.8, "kind":"pluck", "hz":294, "dur":1.14,"gain":0.28}
+  ]
+}

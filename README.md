@@ -6,11 +6,42 @@
 [![markdownlint](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/markdownlint.yml/badge.svg)](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/markdownlint.yml)
 [![links](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/links.yml/badge.svg)](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/links.yml)
 
-A Claude Code / Claude Agent skill that turns a script, a paragraph of prose, or a single keyframe into a complete production plan — beats, director's book, blocking, shot list with coverage, keyframe prompts, image-to-video motion prompts, a sound plan, an edit timeline, a continuity bible, and a coded QC repair loop. Optionally apply one of twenty director-style lenses as a coherent overlay across the entire pass.
+A Codex / Claude Code skill that turns a script, a paragraph of prose, or a single keyframe into a complete production plan — beats, director's book, blocking, shot list with coverage, keyframe prompts, image-to-video motion prompts, a sound plan, an edit timeline, a continuity bible, and a coded QC repair loop. Optionally apply one of twenty director-style lenses as a coherent overlay across the entire pass.
 
 > [中文版本](#中文版本)
 
 ---
+
+## Danru for Mac
+
+[Danru (淡入)](macOS) is a native SwiftUI and AVKit app. Choose a director, enter your story and click **优化提示词** (Optimize prompt). With **自动** (Auto) on by default, Codex picks 6, 10, 15, 30, 60, 90 or 120 seconds. It prioritizes an explicit runtime in the script, then weighs action, dialogue and pacing. Hover over the duration to see why. You can also choose a fixed length before optimizing.
+
+Edit the prompt or compare it with **原文** (Original). Click **生成视频** (Generate video) to start production. ⌘Return runs the current step. New films automatically use the bundled [Danru Cinema skill](skills/danru-cinema/SKILL.md). Codex writes the shot plan and visual effects in a separate workspace. Metal renders test frames locally for a Codex review before the full render. The review uses your signed-in account and sends a sheet of those frames to Codex. The output is an H.264 MP4 at 24 fps with 48 kHz stereo AAC audio. Landscape and portrait use 4K UHD (3840 × 2160 or 2160 × 3840). Square uses 2880 × 2880.
+
+Danru creates original procedural animation with music, ambience and sound effects. It supports captions but does not synthesize dialogue or edit live footage. The output dimensions are fixed. Visual detail varies by scene, and render time depends on scene complexity and GPU performance. Danru checks the finished movie and shot cache before marking a film ready.
+
+### Review, revisions and usage
+
+Press ⌘S to export. Request changes below the player or use **讨论** (Discuss) to refine them with Codex first. Each revision saves a new version and reuses unchanged clips. Earlier 720p and storyboard projects retain their original format when revised. To produce a new 4K version, choose **用这段剧情再创作** (Create again from this story).
+
+Hover over the film title to see elapsed time and tokens for prompt optimization and production separately. The displayed count is `input_tokens − cached_input_tokens + output_tokens`. Production tokens include visual review and retries for source corrections. Production time includes local rendering and verification. Local rendering adds no tokens. A missing count means usage was unavailable. Revisions show the original optimization separately from the current edit. Discussion also uses your Codex account. Preview and export need no new generation.
+
+### Build the Mac application
+
+Use macOS 14 or later on a Mac with Metal, Xcode Command Line Tools, Python 3.10+, FFmpeg with ffprobe, libx264 and AAC, and a signed-in Codex CLI supporting `exec --ignore-user-config --ephemeral --sandbox workspace-write`, `--json` and `--output-schema`. Run these commands from the repository root.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements.txt
+codex login status
+macOS/build.sh
+open .build/Danru.app
+```
+
+The locally signed app bundles the skill and Metal helper and records the Python executable. Keep the virtual environment in place and rebuild after updates. Only one production runs at a time. The timeout is 90 minutes for Danru Cinema and 30 minutes for legacy jobs. Keep projects and logs under `~/Movies/DirectorSKILL` private. They can contain scripts, prompts and command output.
+
+See the [worker protocol](skills/danru-cinema/references/bridge.md), [editable shot format](references/local-production.md) and [upstream license](scripts/LICENSE.animate-shots).
 
 ## Why this exists
 
@@ -59,7 +90,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full list. The step renumbering (10→1
 │    4  Style lens (optional)   11  Sound & dialogue plan                │
 │    5  Director's book         12  Edit & assembly plan                 │
 │    6  Blocking & staging      13  QC & repair loop                     │
-│    7  Shot list & coverage                                             │
+│    7  Shot list & coverage → optional local animation and MP4          │
 └────────────────────────────────────────────────────────────────────────┘
                     │ loads on demand, never all at once
         ┌───────────┴────────────────────────────────┐
@@ -89,6 +120,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the full list. The step renumbering (10→1
 **One skill, optional style overlay.** `SKILL.md` is always the entry point. When the user names a director, Step 4 loads exactly one style file, and its `风格参数` YAML block overrides defaults at Steps 5, 7, 8, and 10. Style files are reference modules — they are *not* separately registered skills, so the host agent never has to disambiguate.
 
 ## Installation
+
+For Codex, clone into `~/.codex/skills/cinematic-director` and start a fresh session.
 
 Skill files live in `~/.claude/skills/<skill-name>/` (user-level) or `.claude/skills/<skill-name>/` (project-level). The folder name must match the `name:` field in `SKILL.md` (`cinematic-director`).
 
@@ -220,6 +253,9 @@ cinematic-director/
 ├── CONTRIBUTING.md                       # How to add directors / adapters / genres / failure codes
 ├── CHANGELOG.md                          # Release history
 ├── LICENSE                               # MIT
+├── scripts/                              # Local shot compiler, renderer and desktop bridge
+├── macOS/                                # SwiftUI app, native playback and build script
+├── tests/                                # Offline production tests
 ├── references/
 │   ├── cinematic-language.md             # Shot grammar, lenses, focus, continuity geometry, coverage, format
 │   ├── blocking-and-staging.md           # Staging geometry, proxemics, notation, AI motion reliability
@@ -233,6 +269,7 @@ cinematic-director/
 │   ├── ai-video-tool-adapters.md         # Video model surfaces, prompt shapes S1-S4
 │   ├── image-model-adapters.md           # Image model surfaces, character/location consistency
 │   ├── continuity-bible.md               # Character/location/prop/shot schemas + worked example
+│   ├── local-production.md               # Story to editable film and MP4
 │   ├── production-workflow.md            # Operating loop, difficulty rubric, versioning, handoff
 │   └── director_styles/                  # 20 style overlays + index + comparisons
 ├── assets/
@@ -284,7 +321,38 @@ The MIT grant covers the skill files. The usage rule above is not a licence cond
 [![lint](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/markdownlint.yml/badge.svg)](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/markdownlint.yml)
 [![link check](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/links.yml/badge.svg)](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/links.yml)
 
-一个 Claude Code / Claude Agent skill：把剧本、一段散文或一张关键帧，转化为完整的制作方案——节拍表、导演书、走位、含覆盖策略的分镜表、关键帧提示词、图生视频动作提示词、声音方案、剪辑时间线、连贯性圣经，以及带编码的 QC 修复流程。可叠加 20 位导演风格中的任意一位，作为贯穿全流程的统一镜头。
+一个 Codex / Claude Code skill：把剧本、一段散文或一张关键帧，转化为完整的制作方案——节拍表、导演书、走位、含覆盖策略的分镜表、关键帧提示词、图生视频动作提示词、声音方案、剪辑时间线、连贯性圣经，以及带编码的 QC 修复流程。可叠加 20 位导演风格中的任意一位，作为贯穿全流程的统一镜头。
+
+## 淡入（Danru）Mac 版
+
+[淡入](macOS) 是用 SwiftUI 和 AVKit 构建的原生 Mac 应用。选导演、输入剧情，点 **优化提示词**。时长默认选 **自动**。Codex 优先参考剧本明确指定的成片时长，再根据动作、对白和叙事节奏，从 6、10、15、30、60、90、120 秒中选一档。将指针停在时长上可查看选择依据。也可以在优化前手动指定时长。
+
+可直接编辑提示词，或点 **原文** 对照。点 **生成视频** 开始制作，⌘Return 执行当前步骤。新作品默认调用内置的 [Danru Cinema 技能](skills/danru-cinema/SKILL.md)。Codex 在独立工作区编排镜头、编写画面代码，Mac 用 Metal 在本机渲染测试帧，把样帧拼图发给已登录的 Codex 做一次画面复核，再渲染全片。成片为 24 帧／秒的 H.264 MP4，配 48 kHz 双声道 AAC 音轨。横竖屏采用 4K UHD（3840 × 2160 或 2160 × 3840），方形为 2880 × 2880。
+
+淡入生成原创程序动画，配有音乐、环境声和拟音。支持字幕，暂不合成对白，也不剪辑实拍素材。输出分辨率固定，画面细节取决于场景设计。渲染耗时受场景复杂度和 GPU 性能影响。成片和镜头缓存通过校验后，作品才会标记为完成。
+
+### 回看、修改与用量
+
+按 ⌘S 导出视频。在播放器下方输入修改要求，或先点 **讨论** 与 Codex 商定方案。每次修改会另存新版，复用未变化的镜头。旧版 720p 和分镜工程修改时沿用原规格。如需重新制作 4K 版本，选择 **用这段剧情再创作**。
+
+将指针停在片名上，可分别查看优化提示词和生成视频的耗时与 Token 数。显示值为 `输入 − 缓存输入 + 输出`。生成阶段计入 Codex 复核与自动修正时的用量，耗时包含本机渲染和成片校验。本机渲染不消耗 Token。未取得完整统计时不显示用量。修改版会把原提示词优化和本次修改分开列出。讨论也使用当前 Codex 账户额度。回看、导出无需再次生成。
+
+### 构建 Mac 应用
+
+需要支持 Metal 的 Mac、macOS 14 或更高版本、Xcode 命令行工具、Python 3.10+、带 ffprobe、libx264 和 AAC 的 FFmpeg，以及已登录的 Codex CLI。CLI 需支持 `exec --ignore-user-config --ephemeral --sandbox workspace-write`、`--json` 和 `--output-schema`。在仓库根目录运行以下命令。
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements.txt
+codex login status
+macOS/build.sh
+open .build/Danru.app
+```
+
+构建时会打包技能和 Metal 渲染工具，记录本机 Python 路径，并对应用进行本地签名。请保留虚拟环境，更新后重新构建。一次只能制作一部影片，Danru Cinema 任务限时 90 分钟，旧版任务限时 30 分钟。工程和日志存放在 `~/Movies/DirectorSKILL`，可能包含剧情、提示词和命令输出，请妥善保管。
+
+参见[本机调用协议](skills/danru-cinema/references/bridge.md)、[可编辑分镜与改稿流程](references/local-production.md)及[上游许可](scripts/LICENSE.animate-shots)。
 
 ## 为什么需要它
 
@@ -333,7 +401,7 @@ v1 掌握的是导演的词汇，v2 掌握的是词汇背后的手艺。
 │    4  导演风格镜头（可选）  11  声音与对白方案                            │
 │    5  导演书               12  剪辑与合成方案                            │
 │    6  走位与调度           13  QC 与修复                                 │
-│    7  分镜表与覆盖策略                                                   │
+│    7  分镜表与覆盖策略 → 可选本机动画渲染与 MP4                           │
 └────────────────────────────────────────────────────────────────────────┘
                     │ 按需加载，绝不一次全读
         ┌───────────┴────────────────────────────────┐
@@ -363,6 +431,8 @@ v1 掌握的是导演的词汇，v2 掌握的是词汇背后的手艺。
 **一个 skill，可选风格叠加。** `SKILL.md` 始终是入口。用户点名导演时，Step 4 只加载一个风格文件，其 `风格参数` YAML 块覆盖 Step 5 / 7 / 8 / 10 的默认值。风格文件是参考模块——它们*不会*被宿主 agent 单独注册为 skill，不会产生歧义。
 
 ## 安装
+
+Codex 用户可把仓库克隆到 `~/.codex/skills/cinematic-director`，再开启新会话。
 
 skill 文件放在 `~/.claude/skills/<skill-name>/`（用户级）或 `.claude/skills/<skill-name>/`（项目级）。文件夹名必须与 `SKILL.md` 的 `name:` 一致（`cinematic-director`）。
 
