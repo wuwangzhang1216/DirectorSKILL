@@ -171,7 +171,7 @@ final class Studio: ObservableObject {
             DispatchQueue.main.async {
                 self?.online = false
                 self?.isStarting = false
-                self?.message = "制作进程已退出。请检查 Python 3.10+ 环境并重新启动 Director。"
+                self?.message = "制作进程已退出。请检查 Python 3.10+ 环境并重新启动 \(Danru.displayName)。"
             }
         }
         do {
@@ -392,7 +392,7 @@ final class Studio: ObservableObject {
         guard let movie else { return }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.mpeg4Movie]
-        panel.nameFieldStringValue = (film?.displayName ?? "Director") + ".mp4"
+        panel.nameFieldStringValue = (film?.displayName ?? Danru.displayName) + ".mp4"
         guard panel.runModal() == .OK, let destination = panel.url, destination != movie else { return }
         do {
             let data = try Data(contentsOf: movie, options: .mappedIfSafe)

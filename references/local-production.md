@@ -2,9 +2,9 @@
 
 Use this path for original code animation, a playable MP4, or a revision of an Animate Shots project. The host agent writes the script, directs the shots and implements the artwork and motion. Rendering is offline. A short brief authorizes these steps if the requested output is a film. A request for just a script, boards or prompts stops at that artifact.
 
-## Director for Mac or direct production
+## Danru (淡入) for Mac or direct production
 
-For the Mac application, open Director.app from Applications. To build from source run `macOS/build.sh` at the repository root and open `.build/Director.app`. For a film requested in this agent session, work directly in the project below. Never launch a nested agent or app from a production job.
+For the Mac application, open Danru.app from Applications. To build from source run `macOS/build.sh` at the repository root and open `.build/Danru.app`. For a film requested in this agent session, work directly in the project below. Never launch a nested agent or app from a production job.
 
 Use Python 3.10+, NumPy and Pillow from [requirements.txt](../requirements.txt), and FFmpeg with ffprobe, libx264 and AAC on PATH. Replace SKILL_DIR with the directory containing SKILL.md. For a **new** film only, run `python3 "SKILL_DIR/scripts/studio.py" init myfilm`. For a prepared project, stay in its directory. Keep generated work outside the skill. Use only scene modules you wrote or audited.
 

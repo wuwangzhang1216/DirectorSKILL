@@ -3,11 +3,13 @@ import AppKit
 import SwiftUI
 
 @main
-struct Director: App {
+struct Danru: App {
+    static let displayName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Danru"
+
     @StateObject private var studio = Studio()
     var body: some Scene {
-        Window("Director", id: "director") {
-            DirectorWindow()
+        Window(Danru.displayName, id: "director") {
+            DanruWindow()
                 .environmentObject(studio)
                 .frame(minWidth: 780, minHeight: 540)
                 .onAppear { studio.connect() }
@@ -29,7 +31,7 @@ struct Director: App {
     }
 }
 
-struct DirectorWindow: View {
+struct DanruWindow: View {
     @EnvironmentObject var studio: Studio
     @StateObject private var menus = SelectorState()
     @Environment(\.colorScheme) private var scheme
@@ -94,7 +96,7 @@ struct DirectorWindow: View {
         .onChange(of: studio.draft) { menus.active = nil }
         .sheet(isPresented: $studio.talking) { Conversation().environmentObject(studio) }
         .alert(
-            "Director",
+            Danru.displayName,
             isPresented: Binding(get: { studio.message != nil }, set: { if !$0 { studio.message = nil } })
         ) {
             Button("好") { studio.message = nil }

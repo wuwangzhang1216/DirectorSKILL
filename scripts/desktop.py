@@ -1,4 +1,4 @@
-"""Private stdin/stdout bridge for Director.app. Each line carries one JSON object."""
+"""Private stdin/stdout bridge for Danru.app. Each line carries one JSON object."""
 
 import importlib.util
 import json

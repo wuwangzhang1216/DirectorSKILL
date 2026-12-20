@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>Director</string>
-  <key>CFBundleDisplayName</key><string>Director</string>
+  <key>CFBundleName</key><string>Danru</string>
+  <key>CFBundleDisplayName</key><string>Danru</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <!-- Keep the existing app identity for preferences and window restoration. -->
   <key>CFBundleIdentifier</key><string>com.wuwangzhang1216.Director</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleVersion</key><string>2</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
-  <key>CFBundleExecutable</key><string>Director</string>
+  <key>CFBundleExecutable</key><string>Danru</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleIconFile</key><string>Director</string>
+  <key>CFBundleIconFile</key><string>Danru</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
   <key>NSPrincipalClass</key><string>NSApplication</string>

@@ -12,9 +12,9 @@ A Codex / Claude Code skill that turns a script, a paragraph of prose, or a sing
 
 ---
 
-## Director for Mac
+## Danru for Mac
 
-[Director.app](macOS) is a native macOS application built with SwiftUI and AVKit. Open it, enter a story or screenplay, choose one of 20 director lenses and click the up arrow (⌘Return) to start production. Use **讨论** first to explore alternative cuts with Codex. Switch between a shot and the full cut during a discussion. Each version keeps a separate conversation while the app is open. Use **按方案制作** or **按方案修改** to apply the agreed plan.
+[Danru.app](macOS) (淡入 in Chinese) is a native macOS application built with SwiftUI and AVKit. Open it, enter a story or screenplay, choose one of 20 director lenses and click the up arrow (⌘Return) to start production. Use **讨论** first to explore alternative cuts with Codex. Switch between a shot and the full cut during a discussion. Each version keeps a separate conversation while the app is open. Use **按方案制作** or **按方案修改** to apply the agreed plan.
 
 The app keeps the script, the shot boundaries and the animation sources together. Select a shot below the player to jump to it. Describe a local change in the field below, or switch to **全片** to revise the script, split or combine shots. A change starts from a copy of the current sources and render cache. The parent remains available through the back button and **作品库**. The folder button opens the editable project in Finder. Press ⌘S to export the movie.
 
@@ -28,7 +28,7 @@ python3 -m venv .venv
 python3 -m pip install -r requirements.txt
 codex login status
 macOS/build.sh
-open .build/Director.app
+open .build/Danru.app
 ```
 
 Keep the Python environment in place. The build embeds the skill files, renderer and [sample movie](assets/pond.mp4), and records the local Python executable. Rebuild after updating the skill. This is a locally signed development app. It reads and writes projects under `~/Movies/DirectorSKILL`. Keep project logs private. They can contain briefs and command output.
@@ -317,9 +317,9 @@ The MIT grant covers the skill files. The usage rule above is not a licence cond
 
 一个 Codex / Claude Code skill：把剧本、一段散文或一张关键帧，转化为完整的制作方案——节拍表、导演书、走位、含覆盖策略的分镜表、关键帧提示词、图生视频动作提示词、声音方案、剪辑时间线、连贯性圣经，以及带编码的 QC 修复流程。可叠加 20 位导演风格中的任意一位，作为贯穿全流程的统一镜头。
 
-## Mac 原生应用 Director
+## 淡入（Danru）Mac 版
 
-打开 [Director.app](macOS)，输入剧情或完整剧本，选择一位导演，点输入框右下角的 **↑** 开始制作（⌘Return）。也可以先点 **讨论**，和 Codex 一起推敲剧本与镜头，确定后再制作。在讨论窗口可随时切换镜头与全片，点 **按方案制作** 或 **按方案修改** 才会执行。应用打开期间，每个版本各自保留讨论。
+打开 [Danru.app](macOS)，输入剧情或完整剧本，选择一位导演，点输入框右下角的 **↑** 开始制作（⌘Return）。也可以先点 **讨论**，和 Codex 一起推敲剧本与镜头，确定后再制作。在讨论窗口可随时切换镜头与全片，点 **按方案制作** 或 **按方案修改** 才会执行。应用打开期间，每个版本各自保留讨论。
 
 成片下方的镜头可直接跳转。选中某一镜，在下方输入修改要求。需要拆镜、合镜、改剧情时，选择 **全片**。每次修改都沿用原有工程和缓存，另存为新版。通过返回按钮或 **作品库** 回看旧版。点文件夹图标在访达打开工程，按 ⌘S 导出视频。
 
@@ -333,7 +333,7 @@ python3 -m venv .venv
 python3 -m pip install -r requirements.txt
 codex login status
 macOS/build.sh
-open .build/Director.app
+open .build/Danru.app
 ```
 
 应用打包了技能、渲染器和[锦鲤示例](assets/pond.mp4)，采用本机临时签名。保留构建时的 Python 环境，更新技能后重新构建。工程在 `~/Movies/DirectorSKILL`，日志可能包含剧情与命令输出，请妥善保管。

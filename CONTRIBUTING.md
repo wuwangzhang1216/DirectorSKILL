@@ -8,7 +8,7 @@ Thanks for considering a contribution. This skill grows horizontally — more di
 
 ## What this skill is (and is not)
 
-The planning skill loads Markdown at runtime. Its behavior contract is in evals/evals.json. The optional local animation route also includes Python and a native SwiftUI application. After installing the renderer dependencies, run `python3 -m unittest discover -s tests -v`. This offline suite uses a Codex stub and real FFmpeg. It checks cancellation, then compares decoded frames and audio across shot edits and recuts. On a Mac, run `macOS/build.sh && tests/check_bundle.sh` to exercise the worker inside Director.app and verify its signature after use.
+The planning skill loads Markdown at runtime. Its behavior contract is in evals/evals.json. The optional local animation route also includes Python and a native SwiftUI application. After installing the renderer dependencies, run `python3 -m unittest discover -s tests -v`. This offline suite uses a Codex stub and real FFmpeg. It checks cancellation, then compares decoded frames and audio across shot edits and recuts. On a Mac, run `macOS/build.sh && tests/check_bundle.sh` to exercise the worker inside Danru.app and verify its signature after use.
 
 Design goals:
 
@@ -244,7 +244,7 @@ Issues live at <https://github.com/wuwangzhang1216/DirectorSKILL/issues>. Useful
 
 ## 这个 skill 是什么（不是什么）
 
-导演方案按需加载 Markdown，行为契约见 evals/evals.json。本机动画制作另有 Python 脚本和 Mac 原生应用。安装渲染依赖后，运行 `python3 -m unittest discover -s tests -v`。离线测试模拟 Codex，实际调用 FFmpeg，检查取消任务的状态，并对比单镜修改和重新拆镜前后的画面及音轨。在 Mac 上运行 `macOS/build.sh && tests/check_bundle.sh`，可测试打包进 Director.app 的制作进程，随后验证签名。
+导演方案按需加载 Markdown，行为契约见 evals/evals.json。本机动画制作另有 Python 脚本和 Mac 原生应用。安装渲染依赖后，运行 `python3 -m unittest discover -s tests -v`。离线测试模拟 Codex，实际调用 FFmpeg，检查取消任务的状态，并对比单镜修改和重新拆镜前后的画面及音轨。在 Mac 上运行 `macOS/build.sh && tests/check_bundle.sh`，可测试打包进 Danru.app 的制作进程，随后验证签名。
 
 设计目标：
 

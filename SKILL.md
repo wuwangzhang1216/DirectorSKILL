@@ -5,7 +5,7 @@ description: >-
   Direct films and AI video from a story, script, brief, or existing assets. Use for 剧情转剧本、
   导演风格、分镜、制作动画、直接出片, shot planning, blocking, visual continuity, sound, edit plans,
   keyframes, video prompts and QC repair. On request, make an original animated MP4 with the bundled
-  Animate Shots renderer, revise individual shots, or use Director for Mac. Supports
+  Animate Shots renderer, revise individual shots, or use Danru (淡入) for Mac. Supports
   twenty optional director lenses including Spielberg, Hitchcock, Kubrick, Kurosawa, Scorsese,
   Fellini, Bergman, Tarkovsky, Wong Kar-wai, Nolan, Villeneuve, Fincher, Refn, Bi Gan, Zhang Yimou,
   Hou Hsiao-hsien, Park Chan-wook, Malick, Michael Mann and the Coen brothers. Use planning or
@@ -45,7 +45,7 @@ Load *parts* of files, not whole files. The four largest references — `failure
 
 | The user asks for | Mode | Load |
 |---|---|---|
-| "Turn this story into an animated film", "直接出片", "做成 MP4", revise a rendered shot, discuss a new cut, or launch Director for Mac | D→H→I→J | [Local production](references/local-production.md) and one named lens, if any. Follow the local route below. |
+| "Turn this story into an animated film", "直接出片", "做成 MP4", revise a rendered shot, discuss a new cut, or launch Danru (淡入) for Mac | D→H→I→J | [Local production](references/local-production.md) and one named lens, if any. Follow the local route below. |
 | "What is this scene really about?" / interpretation | A | — |
 | Beats, structure, "break this into beats" | B | `assets/beat-sheet-template.md` |
 | Visual treatment, director's book, "set the rules" | C | `assets/director-book-template.md`, `references/lighting-and-color.md`, `references/genre-playbooks.md` |

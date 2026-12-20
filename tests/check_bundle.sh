@@ -2,14 +2,25 @@
 # Run from a checkout after macOS/build.sh. No GUI, login, or user film library.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-app="$PWD/.build/Director.app"
+app="$PWD/.build/Danru.app"
 contents="$app/Contents"
 resources="$contents/Resources"
 skill="$resources/DirectorSKILL"
 
 plutil -lint "$contents/Info.plist"
-test -x "$contents/MacOS/Director"
-test -s "$resources/Director.icns"
+for key in CFBundleName CFBundleDisplayName CFBundleExecutable CFBundleIconFile; do
+  test "$(plutil -extract "$key" raw "$contents/Info.plist")" = Danru
+done
+for locale in en zh-Hans zh-Hant; do
+  strings="$resources/$locale.lproj/InfoPlist.strings"
+  name=淡入
+  if [[ "$locale" == en ]]; then name=Danru; fi
+  for key in CFBundleName CFBundleDisplayName; do
+    test "$(plutil -extract "$key" raw "$strings")" = "$name"
+  done
+done
+test -x "$contents/MacOS/Danru"
+test -s "$resources/Danru.icns"
 for file in SKILL.md references/local-production.md scripts/LICENSE.animate-shots assets/pond.mp4; do
   cmp "$file" "$skill/$file"
 done
