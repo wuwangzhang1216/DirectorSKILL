@@ -30,25 +30,7 @@ struct IconMaker {
         return path
     }
 
-    static func artwork() -> CGImage {
-        let context = canvas(1024)
-        let tile = tilePath()
-        context.saveGState()
-        context.setShadow(offset: CGSize(width: 0, height: -16), blur: 28,
-                          color: color(0x000000, alpha: 0.23))
-        context.addPath(tile)
-        context.fillPath()
-        context.restoreGState()
-
-        context.addPath(tile)
-        context.clip()
-        let graphite = [0x2a2b2f, 0x17181c, 0x0f1013, 0x0a0b0e, 0x07070a, 0x050506]
-        let surface = CGGradient(colorsSpace: space, colors: graphite.map { color($0) } as CFArray,
-                                 locations: nil)!
-        let top = CGPoint(x: 512, y: 922)
-        let bottom = CGPoint(x: 512, y: 102)
-        context.drawLinearGradient(surface, start: top, end: bottom, options: [])
-
+    static func drawScreen(in context: CGContext) {
         // Let the bright end of the film frame illuminate the glass around it.
         let frame = CGRect(x: 188, y: 376, width: 648, height: 284)
         let screen = CGPath(roundedRect: frame, cornerWidth: 14, cornerHeight: 14, transform: nil)
@@ -81,6 +63,27 @@ struct IconMaker {
         context.clip()
         context.drawLinearGradient(film, start: left, end: right, options: [])
         context.restoreGState()
+    }
+
+    static func artwork() -> CGImage {
+        let context = canvas(1024)
+        let tile = tilePath()
+        context.saveGState()
+        context.setShadow(offset: CGSize(width: 0, height: -16), blur: 28,
+                          color: color(0x000000, alpha: 0.23))
+        context.addPath(tile)
+        context.fillPath()
+        context.restoreGState()
+
+        context.addPath(tile)
+        context.clip()
+        let graphite = [0x2a2b2f, 0x17181c, 0x0f1013, 0x0a0b0e, 0x07070a, 0x050506]
+        let surface = CGGradient(colorsSpace: space, colors: graphite.map { color($0) } as CFArray,
+                                 locations: nil)!
+        let top = CGPoint(x: 512, y: 922)
+        let bottom = CGPoint(x: 512, y: 102)
+        context.drawLinearGradient(surface, start: top, end: bottom, options: [])
+        drawScreen(in: context)
 
         // A soft inner reflection and a fine highlight along the polished edge.
         context.saveGState()
@@ -99,20 +102,27 @@ struct IconMaker {
         return context.makeImage()!
     }
 
+    static func write(_ image: CGImage, pixels: Int, to url: URL) throws {
+        let context = canvas(pixels)
+        context.interpolationQuality = .high
+        context.draw(image, in: CGRect(x: 0, y: 0, width: pixels, height: pixels))
+        let bitmap = NSBitmapImageRep(cgImage: context.makeImage()!)
+        try bitmap.representation(using: .png, properties: [:])!.write(to: url)
+    }
+
     static func main() throws {
         let folder = URL(fileURLWithPath: CommandLine.arguments[1])
+        // The launch fade uses only the exposure and its halo, on transparent pixels.
+        let opening = canvas(1024)
+        drawScreen(in: opening)
+        try write(opening.makeImage()!, pixels: 128, to: URL(fileURLWithPath: CommandLine.arguments[2]))
+
         // Render the light falloff once so it stays proportional at every Dock size.
         let master = artwork()
         for size in [16, 32, 128, 256, 512] {
             for scale in [1, 2] {
-                let pixels = size * scale
-                let context = canvas(pixels)
-                context.interpolationQuality = .high
-                context.draw(master, in: CGRect(x: 0, y: 0, width: pixels, height: pixels))
-                let bitmap = NSBitmapImageRep(cgImage: context.makeImage()!)
                 let name = "icon_\(size)x\(size)" + (scale == 1 ? "" : "@2x") + ".png"
-                try bitmap.representation(using: .png, properties: [:])!.write(
-                    to: folder.appendingPathComponent(name))
+                try write(master, pixels: size * scale, to: folder.appendingPathComponent(name))
             }
         }
     }

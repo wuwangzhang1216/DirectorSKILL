@@ -21,6 +21,7 @@ for locale in en zh-Hans zh-Hant; do
 done
 test -x "$contents/MacOS/Danru"
 test -s "$resources/Danru.icns"
+test -s "$resources/Opening.png"
 for file in SKILL.md references/local-production.md scripts/LICENSE.animate-shots assets/pond.mp4; do
   cmp "$file" "$skill/$file"
 done

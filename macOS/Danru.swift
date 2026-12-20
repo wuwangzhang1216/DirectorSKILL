@@ -7,12 +7,17 @@ struct Danru: App {
     static let displayName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Danru"
 
     @StateObject private var studio = Studio()
+    @State private var launched = false
+
     var body: some Scene {
         Window(Danru.displayName, id: "director") {
-            DanruWindow()
+            DanruWindow(launched: launched)
                 .environmentObject(studio)
                 .frame(minWidth: 780, minHeight: 540)
-                .onAppear { studio.connect() }
+                .onAppear {
+                    launched = true
+                    studio.connect()
+                }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) {
                     _ in
                     studio.shutdown()
@@ -32,6 +37,7 @@ struct Danru: App {
 }
 
 struct DanruWindow: View {
+    let launched: Bool
     @EnvironmentObject var studio: Studio
     @StateObject private var menus = SelectorState()
     @Environment(\.colorScheme) private var scheme
@@ -80,7 +86,7 @@ struct DanruWindow: View {
                 }
             }
             if studio.draft {
-                Composer(writing: $writing)
+                Composer(writing: $writing, launched: launched)
             } else if studio.isStarting {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let film = studio.film {
@@ -110,18 +116,30 @@ struct Composer: View {
     @EnvironmentObject var studio: Studio
     @EnvironmentObject var menus: SelectorState
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var writing: FocusState<Bool>.Binding
+    let launched: Bool
 
     var body: some View {
         let colors = StudioPalette(scheme: scheme)
         VStack(spacing: 24) {
-            VStack(spacing: 15) {
-                Image(nsImage: NSApplication.shared.applicationIconImage)
-                    .resizable().interpolation(.high)
-                    .frame(width: 38, height: 38).accessibilityHidden(true)
-                Text("想拍一个怎样的故事？")
-                    .font(.system(size: 25, weight: .medium)).foregroundStyle(colors.ink)
-            }
+            Text("想拍一个怎样的故事？")
+                .font(.system(size: 25, weight: .medium)).foregroundStyle(colors.ink)
+                .overlay(alignment: .top) {
+                    // Only the first app launch changes the trigger. The title never moves.
+                    if !reduceMotion {
+                        KeyframeAnimator(initialValue: 0.0, trigger: launched) { opacity in
+                            if opacity > 0 {
+                                Image("Opening").resizable().interpolation(.high)
+                                    .frame(width: 64, height: 64).offset(y: -58)
+                                    .opacity(opacity).allowsHitTesting(false).accessibilityHidden(true)
+                            }
+                        } keyframes: { _ in
+                            CubicKeyframe(0.82, duration: 0.38)
+                            CubicKeyframe(0.0, duration: 0.52)
+                        }
+                    }
+                }
             VStack(spacing: 12) {
                 ZStack(alignment: .topLeading) {
                     // Let pasted screenplays grow the writing area, then keep the editor scrollable.

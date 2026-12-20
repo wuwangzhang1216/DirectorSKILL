@@ -20,7 +20,7 @@ printf '%s\n' "$python" > "$skill/interpreter"
 xcrun swiftc -swift-version 5 -parse-as-library -target "$(uname -m)-apple-macosx14.0" \
   macOS/*.swift -o "$contents/MacOS/Danru"
 xcrun swiftc -swift-version 5 -parse-as-library macOS/tools/Icon.swift -o "$tmp/icon"
-"$tmp/icon" "$tmp/Danru.iconset"
+"$tmp/icon" "$tmp/Danru.iconset" "$contents/Resources/Opening.png"
 iconutil -c icns "$tmp/Danru.iconset" -o "$contents/Resources/Danru.icns"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"
