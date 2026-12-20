@@ -127,10 +127,10 @@ struct Composer: View {
                 .font(.system(size: 25, weight: .medium)).foregroundStyle(colors.ink)
                 .overlay(alignment: .top) {
                     // Only the first app launch changes the trigger. The title never moves.
-                    if !reduceMotion {
+                    if !reduceMotion, let screen = NSImage(named: "Opening") {
                         KeyframeAnimator(initialValue: 0.0, trigger: launched) { opacity in
                             if opacity > 0 {
-                                Image("Opening").resizable().interpolation(.high)
+                                Image(nsImage: screen).resizable().interpolation(.high)
                                     .frame(width: 64, height: 64).offset(y: -58)
                                     .opacity(opacity).allowsHitTesting(false).accessibilityHidden(true)
                             }
