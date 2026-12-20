@@ -116,8 +116,9 @@ struct Composer: View {
         let colors = StudioPalette(scheme: scheme)
         VStack(spacing: 24) {
             VStack(spacing: 15) {
-                Image(nsImage: Slate.image(size: 38))
-                    .foregroundStyle(colors.ink).accessibilityHidden(true)
+                Image(nsImage: NSApplication.shared.applicationIconImage)
+                    .resizable().interpolation(.high)
+                    .frame(width: 38, height: 38).accessibilityHidden(true)
                 Text("想拍一个怎样的故事？")
                     .font(.system(size: 25, weight: .medium)).foregroundStyle(colors.ink)
             }

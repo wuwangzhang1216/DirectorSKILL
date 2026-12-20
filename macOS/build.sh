@@ -19,7 +19,7 @@ if [[ -x .venv/bin/python3 ]]; then python="$PWD/.venv/bin/python3"; fi
 printf '%s\n' "$python" > "$skill/interpreter"
 xcrun swiftc -swift-version 5 -parse-as-library -target "$(uname -m)-apple-macosx14.0" \
   macOS/*.swift -o "$contents/MacOS/Danru"
-xcrun swiftc -swift-version 5 macOS/Slate.swift macOS/tools/Icon.swift -o "$tmp/icon"
+xcrun swiftc -swift-version 5 -parse-as-library macOS/tools/Icon.swift -o "$tmp/icon"
 "$tmp/icon" "$tmp/Danru.iconset"
 iconutil -c icns "$tmp/Danru.iconset" -o "$contents/Resources/Danru.icns"
 codesign --force --sign - "$app"
