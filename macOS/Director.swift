@@ -68,8 +68,9 @@ struct DirectorWindow: View {
                         .disabled(studio.movie == nil)
                 }
             }
-            .padding(.leading, 86).padding(.trailing, 12)
-            .frame(height: 34)
+            .padding(.leading, 88).padding(.trailing, 12)
+            .frame(height: 46)
+            .background(WindowButtonInsets().allowsHitTesting(false))
             .overlay {
                 if !studio.draft {
                     Text(studio.film?.title ?? "创作中")
@@ -184,7 +185,7 @@ struct Composer: View {
             }
         }
         .frame(maxWidth: 676)
-        .padding(.horizontal, 48).padding(.bottom, 76)
+        .padding(.horizontal, 48).padding(.bottom, 88)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { writing.wrappedValue = true }
     }

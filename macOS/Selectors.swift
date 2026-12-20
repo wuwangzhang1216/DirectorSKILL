@@ -51,7 +51,11 @@ struct Selector<Label: View>: View {
         } label: {
             label()
         }
-        .buttonStyle(QuietButton(selected: menus.active == kind, inset: kind == .library ? 6 : 9, height: 30))
+        .buttonStyle(
+            kind == .library
+                ? QuietButton.tool(selected: menus.active == kind)
+                : QuietButton(selected: menus.active == kind, height: 30)
+        )
         .accessibilityHint("展开" + kind.rawValue)
         .anchorPreference(key: SelectorAnchors.self, value: .bounds) { [kind: $0] }
     }

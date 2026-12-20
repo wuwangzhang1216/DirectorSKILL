@@ -1,4 +1,41 @@
+import AppKit
 import SwiftUI
+
+/// The hidden title bar puts the native buttons outside SwiftUI's padding.
+struct WindowButtonInsets: NSViewRepresentable {
+    func makeNSView(context: Context) -> InsetView { InsetView() }
+    func updateNSView(_ view: InsetView, context: Context) {}
+
+    final class InsetView: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            let center = NotificationCenter.default
+            // AppKit lays out the standard buttons again on resize and when leaving full screen.
+            for name in [NSWindow.didResizeNotification, NSWindow.didBecomeKeyNotification,
+                         NSWindow.didExitFullScreenNotification] {
+                center.removeObserver(self, name: name, object: nil)
+                if let window {
+                    center.addObserver(self, selector: #selector(positionButtons), name: name, object: window)
+                }
+            }
+            positionButtons()
+        }
+
+        @objc private func positionButtons() {
+            guard let window, !window.styleMask.contains(.fullScreen) else { return }
+            let types: [NSWindow.ButtonType] = [.closeButton, .miniaturizeButton, .zoomButton]
+            for (index, type) in types.enumerated() {
+                guard let button = window.standardWindowButton(type), let bar = button.superview else { continue }
+                let leading = 16 + CGFloat(index) * 23
+                let x = window.windowTitlebarLayoutDirection == .rightToLeft
+                    ? bar.bounds.width - leading - button.frame.width : leading
+                let top = min(15, max(0, bar.bounds.height - button.frame.height))
+                let y = bar.isFlipped ? top : bar.bounds.height - top - button.frame.height
+                button.setFrameOrigin(NSPoint(x: x, y: y))
+            }
+        }
+    }
+}
 
 /// A neutral canvas. Only the writing surface, menus and hovered controls lift from it.
 struct StudioPalette {
@@ -37,13 +74,17 @@ struct ComposerSurface: ViewModifier {
 /// Shared hit area and state feedback for toolbar icons, selectors and tabs.
 struct QuietButton: ButtonStyle {
     var selected = false
-    var radius: CGFloat = 9
+    var round = false
     var inset: CGFloat = 9
     var height: CGFloat = 32
     @Environment(\.isEnabled) private var enabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
     @State private var hovering = false
+
+    static func tool(selected: Bool = false) -> Self {
+        Self(selected: selected, round: true, inset: 7, height: 32)
+    }
 
     func makeBody(configuration: ButtonStyleConfiguration) -> some View {
         let colors = StudioPalette(scheme: scheme)
@@ -55,7 +96,8 @@ struct QuietButton: ButtonStyle {
             .lineLimit(1)
             .padding(.horizontal, inset).frame(height: height)
             .background(
-                colors.ink.opacity(shade), in: RoundedRectangle(cornerRadius: radius, style: .continuous)
+                colors.ink.opacity(shade),
+                in: RoundedRectangle(cornerRadius: round ? height / 2 : 9, style: round ? .circular : .continuous)
             )
             .contentShape(Rectangle())
             .opacity(enabled ? 1 : 0.4)
@@ -112,7 +154,7 @@ struct ToolIcon: View {
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .regular))
                 .frame(width: 18, height: 18)
-        }.buttonStyle(QuietButton(inset: 6, height: 30))
+        }.buttonStyle(QuietButton.tool())
             .accessibilityLabel(title).help(title)
     }
 }
