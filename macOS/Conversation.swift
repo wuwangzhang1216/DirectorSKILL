@@ -11,6 +11,7 @@ struct Line: Identifiable {
 struct Conversation: View {
     @EnvironmentObject var studio: Studio
     @Environment(\.dismiss) private var dismiss
+    @StateObject private var menus = SelectorState()
     @State private var question = ""
     @State private var busy = false
     @State private var problem = ""
@@ -26,7 +27,7 @@ struct Conversation: View {
             HStack {
                 if studio.draft { Text("讨论剧本").font(.headline) } else { ScopeMenu().disabled(busy) }
                 Spacer()
-                Button("关闭") { dismiss() }.keyboardShortcut(.cancelAction).disabled(busy)
+                ToolIcon(symbol: "xmark", title: "关闭") { dismiss() }.disabled(busy)
             }
             ScrollViewReader { reader in
                 ScrollView {
@@ -57,15 +58,14 @@ struct Conversation: View {
                 if busy {
                     ProgressView().controlSize(.small)
                 } else {
-                    Button(action: ask) { Image(systemName: "arrow.up.circle.fill").font(.title2) }
-                        .buttonStyle(.plain).disabled(
-                            question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                        )
-                        .accessibilityLabel("发送")
+                    SendAction(
+                        label: "发送", enabled: !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                        size: 28, action: ask)
                 }
-            }.padding(13).background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
+            }.padding(10).padding(.leading, 4).modifier(ComposerSurface(radius: 18, focused: focused))
             HStack {
-                Button("清空讨论") { studio.lines = [] }.disabled(busy || studio.lines.isEmpty)
+                Button("清空讨论") { studio.lines = [] }.buttonStyle(QuietButton()).disabled(
+                    busy || studio.lines.isEmpty)
                 Spacer()
                 Button(studio.draft ? "按方案制作" : "按方案修改") {
                     dismiss()
@@ -75,13 +75,17 @@ struct Conversation: View {
                         studio.modify("按照刚才讨论中最后确定的方案修改。", withDiscussion: true)
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(ActionButton())
                 .disabled(
                     changedShot || busy || studio.lines.last?.role != "导演" || studio.active != nil
                         || !question.isEmpty)
             }
         }
         .padding(22).frame(width: 540, height: 470)
+        .selectors(menus)
+        .onExitCommand {
+            if menus.active != nil { menus.active = nil } else if !busy { dismiss() }
+        }
         .interactiveDismissDisabled(busy)
         .onAppear {
             focused = true
@@ -114,37 +118,30 @@ struct Conversation: View {
 struct ScopeMenu: View {
     @EnvironmentObject var studio: Studio
     var body: some View {
-        Menu {
-            Button("全片 · 可重新拆镜") { studio.scope(nil) }
-            Divider()
-            ForEach(studio.film?.shots ?? []) { shot in
-                Button(shot.id + "  " + shot.beat) { studio.jump(shot) }
-            }
-        } label: {
-            Text(studio.target.map { "镜头 " + $0 } ?? "全片")
-        }.menuStyle(.borderlessButton).fixedSize()
+        Selector(kind: .scope) {
+            SelectorLabel(title: studio.target.map { "镜头 " + $0 } ?? "全片", icon: "film")
+        }.help("切换镜头或选择全片重新拆镜")
     }
 }
 
 struct ChangeBar: View {
     @EnvironmentObject var studio: Studio
+    @FocusState private var focused: Bool
     @State private var instruction = ""
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 7) {
             ScopeMenu()
             TextField(studio.target == nil ? "调整剧本、拆镜或节奏…" : "只改选中镜头，其他镜头保持不变…", text: $instruction)
-                .textFieldStyle(.plain).onSubmit(submit)
+                .textFieldStyle(.plain).focused($focused).onSubmit(submit)
             Button("讨论") {
                 studio.player.pause()
                 studio.pendingQuestion = instruction
                 instruction = ""
                 studio.talking = true
-            }.buttonStyle(.plain).foregroundStyle(.secondary)
-            Button(action: submit) {
-                Image(systemName: "arrow.up.circle.fill").font(.system(size: 24))
-            }.buttonStyle(.plain).disabled(clean.isEmpty).accessibilityLabel("应用修改").help("修改并保存新版")
-        }.padding(.horizontal, 16).padding(.vertical, 10)
-            .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 16))
+            }.buttonStyle(QuietButton())
+            SendAction(label: "应用修改", enabled: !clean.isEmpty, size: 30, action: submit).help("修改并保存新版")
+        }.padding(.horizontal, 10).padding(.vertical, 9)
+            .modifier(ComposerSurface(radius: 20, focused: focused))
             .frame(maxWidth: 720)
     }
     private var clean: String { instruction.trimmingCharacters(in: .whitespacesAndNewlines) }

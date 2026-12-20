@@ -31,80 +31,49 @@ struct Director: App {
 
 struct DirectorWindow: View {
     @EnvironmentObject var studio: Studio
+    @StateObject private var menus = SelectorState()
+    @Environment(\.colorScheme) private var scheme
     @FocusState private var writing: Bool
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 17) {
-                Menu {
-                    ForEach(studio.library) { film in
-                        Button {
-                            studio.choose(film.id)
-                        } label: {
-                            let name = film.displayName
-                            let state = film.state == "ready" ? "" : " · " + film.status
-                            let change = film.change.map { " · " + String($0.prefix(20)) } ?? ""
-                            Text(name + change + state)
-                        }
-                    }
-                    Divider()
-                    Button("示例 · 锦鲤夜曲") { studio.choose("demo", fill: false) }
-                    Button("在访达中打开作品库") { NSWorkspace.shared.open(studio.root) }
-                } label: {
-                    Label("作品库", systemImage: "clock.arrow.circlepath")
-                }
-                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                .help("作品库")
-                Button {
+            HStack(spacing: 3) {
+                Selector(kind: .library) {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .font(.system(size: 15)).frame(width: 18)
+                }.help("作品库").accessibilityLabel("作品库")
+                ToolIcon(symbol: "square.and.pencil", title: "新作品") {
                     studio.create()
                     writing = true
-                } label: {
-                    Image(systemName: "square.and.pencil")
-                }.help("新作品  ⌘N").accessibilityLabel("新作品")
+                }
                 Spacer()
                 if studio.draft {
                     if let active = studio.active {
-                        Button("查看制作进度") { studio.choose(active, fill: false) }
+                        Button("查看制作进度") { studio.choose(active, fill: false) }.buttonStyle(QuietButton())
                     }
                 } else {
                     if let parent = studio.film?.parent {
-                        Button {
-                            studio.choose(parent)
-                        } label: {
-                            Image(systemName: "arrow.uturn.backward")
-                        }
-                        .help("查看上一版").accessibilityLabel("上一版")
+                        ToolIcon(symbol: "arrow.uturn.backward", title: "上一版") { studio.choose(parent) }
                     }
                     if let folder = studio.fileRoot {
-                        Button {
-                            NSWorkspace.shared.open(folder)
-                        } label: {
-                            Image(systemName: "folder")
-                        }.help("打开工程").accessibilityLabel("打开工程")
+                        ToolIcon(symbol: "folder", title: "打开工程") { NSWorkspace.shared.open(folder) }
                     }
                     if studio.film?.story != nil {
-                        Button {
+                        ToolIcon(symbol: "doc.badge.plus", title: "用这段剧情再创作") {
                             studio.revise()
                             writing = true
-                        } label: {
-                            Image(systemName: "text.cursor")
-                        }.help("用这段剧情再创作").accessibilityLabel("用这段剧情再创作")
+                        }
                     }
-                    Button {
-                        studio.exportMovie()
-                    } label: {
-                        Image(systemName: "square.and.arrow.up")
-                    }.disabled(studio.movie == nil).help("导出 MP4  ⌘S").accessibilityLabel("导出视频")
+                    ToolIcon(symbol: "square.and.arrow.up", title: "导出视频") { studio.exportMovie() }
+                        .disabled(studio.movie == nil)
                 }
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-            .font(.system(size: 14, weight: .medium))
-            .padding(.leading, 24).padding(.trailing, 23)
-            .frame(height: 50)
+            .padding(.leading, 86).padding(.trailing, 12)
+            .frame(height: 34)
             .overlay {
                 if !studio.draft {
-                    Text(studio.film?.title ?? "创作中").font(.headline).lineLimit(1).frame(maxWidth: 320)
+                    Text(studio.film?.title ?? "创作中")
+                        .font(.system(size: 13, weight: .medium)).lineLimit(1).frame(maxWidth: 320)
                 }
             }
             if studio.draft {
@@ -115,13 +84,17 @@ struct DirectorWindow: View {
                 Review(film: film)
             }
         }
-        .background(Color(nsColor: .textBackgroundColor))
+        .background(StudioPalette(scheme: scheme).canvas)
+        .selectors(menus)
+        .ignoresSafeArea(.container, edges: .top)
+        .onChange(of: menus.active) { _, new in
+            if studio.draft && new == nil { writing = true }
+        }
+        .onChange(of: studio.draft) { menus.active = nil }
         .sheet(isPresented: $studio.talking) { Conversation().environmentObject(studio) }
         .alert(
             "Director",
-            isPresented: Binding(
-                get: { studio.message != nil },
-                set: { if !$0 { studio.message = nil } })
+            isPresented: Binding(get: { studio.message != nil }, set: { if !$0 { studio.message = nil } })
         ) {
             Button("好") { studio.message = nil }
         } message: {
@@ -132,93 +105,86 @@ struct DirectorWindow: View {
 
 struct Composer: View {
     @EnvironmentObject var studio: Studio
-    var writing: FocusState<Bool>.Binding
+    @EnvironmentObject var menus: SelectorState
     @Environment(\.colorScheme) private var scheme
+    var writing: FocusState<Bool>.Binding
+
     var body: some View {
-        VStack(spacing: 25) {
-            Text("想拍一个怎样的故事？").font(.system(size: 27, weight: .medium))
+        let colors = StudioPalette(scheme: scheme)
+        VStack(spacing: 24) {
+            VStack(spacing: 15) {
+                Image(nsImage: Slate.image(size: 38))
+                    .foregroundStyle(colors.ink).accessibilityHidden(true)
+                Text("想拍一个怎样的故事？")
+                    .font(.system(size: 25, weight: .medium)).foregroundStyle(colors.ink)
+            }
             VStack(spacing: 12) {
                 ZStack(alignment: .topLeading) {
+                    // Let pasted screenplays grow the writing area, then keep the editor scrollable.
+                    Text(studio.story + " ")
+                        .lineSpacing(5).padding(.horizontal, 5)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .hidden().accessibilityHidden(true)
                     if studio.story.isEmpty {
-                        Text("写下剧情…").foregroundStyle(.tertiary).padding(.leading, 5)
-                            .allowsHitTesting(false)
+                        Text("写下剧情，或粘贴剧本…").foregroundStyle(colors.hint)
+                            .padding(.leading, 5).allowsHitTesting(false)
                     }
+                }
+                .frame(minHeight: 60, maxHeight: 166, alignment: .topLeading)
+                .fixedSize(horizontal: false, vertical: true)
+                .overlay {
                     TextEditor(text: $studio.story)
                         .scrollContentBackground(.hidden)
-                        .font(.system(size: 16)).lineSpacing(5).focused(writing)
+                        .foregroundStyle(colors.ink).lineSpacing(5).focused(writing)
                         .accessibilityLabel("剧情")
                 }
-                .font(.system(size: 16))
-                .frame(height: 96)
-                HStack(spacing: 18) {
-                    Menu {
-                        Picker("导演风格", selection: $studio.style) {
-                            ForEach(studio.configuration?.styles ?? []) { lens in
-                                Text(lens.name).tag(lens.id)
-                            }
-                        }.pickerStyle(.inline).labelsHidden()
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "camera.aperture").font(.system(size: 15))
-                            Text(studio.lens?.name ?? "导演风格")
-                            Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
-                        }
-                    }
-                    .help(studio.lens?.intro ?? "选择导演风格").fixedSize()
-                    Menu {
-                        Picker("画幅", selection: $studio.aspect) {
-                            ForEach(studio.configuration?.aspects ?? [], id: \.self) { Text($0).tag($0) }
-                        }
-                        Picker("时长", selection: $studio.seconds) {
-                            ForEach(studio.configuration?.lengths ?? [], id: \.self) { Text("\($0) 秒").tag($0) }
-                        }
-                    } label: {
-                        Text("\(studio.aspect)  ·  \(studio.seconds) 秒")
-                    }.help("画幅与时长").fixedSize()
-                    Spacer()
+                .font(.system(size: 15))
+                .padding(.horizontal, 3)
+                HStack(spacing: 1) {
+                    Selector(kind: .lens) {
+                        SelectorLabel(title: studio.lens?.name ?? "导演风格", icon: "camera.aperture")
+                    }.help(studio.lens?.intro ?? "选择导演风格")
+                    Selector(kind: .ratio) {
+                        SelectorLabel(title: studio.aspect, ratio: studio.aspect)
+                    }.help("画幅")
+                    Selector(kind: .duration) {
+                        SelectorLabel(title: "\(studio.seconds) 秒", icon: "clock")
+                    }.help("时长")
+                    Spacer(minLength: 5)
                     if studio.canProduce {
-                        Button("讨论") { studio.talking = true }
-                            .buttonStyle(.plain).foregroundStyle(.secondary).help("先跟导演聊聊剧本和分镜")
+                        Button {
+                            studio.talking = true
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: "bubble.left").font(.system(size: 14))
+                                Text("讨论")
+                            }
+                        }.buttonStyle(QuietButton()).help("和导演讨论剧本和分镜")
+                            .padding(.trailing, 6)
                     }
-                    Button {
-                        studio.produce()
-                    } label: {
-                        Text("开始制作").font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(scheme == .dark ? .black : .white)
-                            .padding(.horizontal, 18).frame(height: 34)
-                            .background(Capsule().fill(Color.primary.opacity(studio.canProduce ? 1 : 0.68)))
+                    SendAction(label: "开始制作", enabled: studio.canProduce, size: 33) {
+                        if menus.active == nil { studio.produce() }
                     }
-                    .buttonStyle(.plain).disabled(!studio.canProduce).keyboardShortcut(
-                        .return, modifiers: .command
-                    )
-                    .help("开始制作  ⌘↩")
+                    .keyboardShortcut(.return, modifiers: .command).help("开始制作  ⌘↩")
                 }
-                .font(.system(size: 13))
-                .menuStyle(.borderlessButton).menuIndicator(.hidden)
             }
-            .padding(16).padding(.top, 4)
-            .background(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(Color(nsColor: .textBackgroundColor))
-                    .shadow(color: .black.opacity(0.055), radius: 12, y: 4)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .stroke(Color.primary.opacity(0.13), lineWidth: 1))
-            Group {
-                if let missing = studio.configuration?.missing, !missing.isEmpty {
-                    Text("缺少制作工具  " + missing.joined(separator: "、"))
-                } else if studio.story.unicodeScalars.count > 32000 {
-                    Text("剧情请控制在 32000 字以内。")
-                } else if studio.active != nil {
-                    Text("当前作品完成后可以开始下一部。")
-                } else {
-                    Text(" ").accessibilityHidden(true)
-                }
-            }.font(.system(size: 12)).foregroundStyle(.secondary)
+            .padding(.horizontal, 12).padding(.top, 18).padding(.bottom, 11)
+            .modifier(ComposerSurface(radius: 23, focused: writing.wrappedValue || menus.active != nil))
+            .overlay(alignment: .bottom) {
+                Group {
+                    if let missing = studio.configuration?.missing, !missing.isEmpty {
+                        Text("缺少制作工具  " + missing.joined(separator: "、"))
+                    } else if studio.story.unicodeScalars.count > 32000 {
+                        Text("剧情请控制在 32000 字以内。")
+                    } else if studio.active != nil {
+                        Text("当前作品完成后可以开始下一部。")
+                    }
+                }.font(.system(size: 12)).foregroundStyle(colors.muted).offset(y: 32)
+            }
         }
-        .frame(maxWidth: 640)
-        .padding(.horizontal, 56).padding(.bottom, 72)
+        .frame(maxWidth: 676)
+        .padding(.horizontal, 48).padding(.bottom, 76)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { writing.wrappedValue = true }
     }
@@ -245,15 +211,20 @@ struct Review: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Picker("视图", selection: $studio.page) {
-                ForEach(Page.allCases, id: \.self) { page in Text(page.rawValue).tag(page) }
-            }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 210)
+            HStack(spacing: 2) {
+                ForEach(Page.allCases, id: \.self) { page in
+                    Button(page.rawValue) { studio.page = page }
+                        .buttonStyle(QuietButton(selected: studio.page == page, inset: 14, height: 28))
+                        .accessibilityAddTraits(studio.page == page ? .isSelected : [])
+                }
+            }.padding(.top, 5)
             if !film.status.isEmpty {
                 HStack(spacing: 12) {
                     if film.state == "running" { ProgressView().controlSize(.small) }
                     Text(film.status).foregroundStyle(.secondary).textSelection(.enabled)
-                    if film.state == "running" { Button("停止制作") { studio.stop() } }
+                    if film.state == "running" {
+                        Button("停止制作") { studio.stop() }.buttonStyle(QuietButton(selected: true))
+                    }
                 }
             }
             switch studio.page {
@@ -273,13 +244,14 @@ struct Review: View {
                                             Text(shot.id).monospacedDigit().foregroundStyle(.secondary)
                                             Text(shot.beat).lineLimit(1).frame(maxWidth: 180)
                                         }
-                                        .padding(.horizontal, 13).frame(height: 34)
-                                        .background(
-                                            Capsule().fill(
-                                                Color.primary.opacity(
-                                                    shot.id == studio.target
-                                                        ? 0.16 : (index == studio.selection ? 0.09 : 0.03))))
-                                    }.buttonStyle(.plain).help(shot.action)
+                                    }
+                                    .buttonStyle(
+                                        QuietButton(
+                                            selected: shot.id == studio.target
+                                                || (studio.target == nil && index == studio.selection),
+                                            inset: 12, height: 30)
+                                    )
+                                    .help(shot.action)
                                 }
                             }
                         }

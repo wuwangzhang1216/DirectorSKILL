@@ -14,7 +14,7 @@ A Codex / Claude Code skill that turns a script, a paragraph of prose, or a sing
 
 ## Director for Mac
 
-[Director.app](macOS) is a native macOS application built with SwiftUI and AVKit. Open it, enter a story or screenplay, choose one of 20 director lenses and press **开始制作** (⌘Return). Use **讨论** first to explore alternative cuts with Codex. Switch between a shot and the full cut during a discussion. Each version keeps a separate conversation while the app is open. Use **按方案制作** or **按方案修改** to apply the agreed plan.
+[Director.app](macOS) is a native macOS application built with SwiftUI and AVKit. Open it, enter a story or screenplay, choose one of 20 director lenses and click the up arrow (⌘Return) to start production. Use **讨论** first to explore alternative cuts with Codex. Switch between a shot and the full cut during a discussion. Each version keeps a separate conversation while the app is open. Use **按方案制作** or **按方案修改** to apply the agreed plan.
 
 The app keeps the script, the shot boundaries and the animation sources together. Select a shot below the player to jump to it. Describe a local change in the field below, or switch to **全片** to revise the script, split or combine shots. A change starts from a copy of the current sources and render cache. The parent remains available through the back button and **作品库**. The folder button opens the editable project in Finder. Press ⌘S to export the movie.
 
@@ -319,7 +319,7 @@ The MIT grant covers the skill files. The usage rule above is not a licence cond
 
 ## Mac 原生应用 Director
 
-打开 [Director.app](macOS)，输入剧情或完整剧本，选择一位导演，点 **开始制作**（⌘Return）。也可以先点 **讨论**，和 Codex 一起推敲剧本与镜头，确定后再制作。在讨论窗口可随时切换镜头与全片，点 **按方案制作** 或 **按方案修改** 才会执行。应用打开期间，每个版本各自保留讨论。
+打开 [Director.app](macOS)，输入剧情或完整剧本，选择一位导演，点输入框右下角的 **↑** 开始制作（⌘Return）。也可以先点 **讨论**，和 Codex 一起推敲剧本与镜头，确定后再制作。在讨论窗口可随时切换镜头与全片，点 **按方案制作** 或 **按方案修改** 才会执行。应用打开期间，每个版本各自保留讨论。
 
 成片下方的镜头可直接跳转。选中某一镜，在下方输入修改要求。需要拆镜、合镜、改剧情时，选择 **全片**。每次修改都沿用原有工程和缓存，另存为新版。通过返回按钮或 **作品库** 回看旧版。点文件夹图标在访达打开工程，按 ⌘S 导出视频。
 
