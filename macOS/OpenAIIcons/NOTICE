@@ -1,0 +1,4 @@
+Icons from OpenAI Apps SDK UI v0.2.2, distributed under the included MIT license.
+https://github.com/openai/apps-sdk-ui/tree/0f00143c7a639906f1621fe58e1b6be7b5bea46d/src/components/Icon
+Original paths and view boxes preserved. The SVG templates use black instead of
+currentColor so AppKit can apply the foreground color at display time.

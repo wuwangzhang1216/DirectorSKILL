@@ -6,7 +6,7 @@
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <!-- Keep the existing app identity for preferences and window restoration. -->
   <key>CFBundleIdentifier</key><string>com.wuwangzhang1216.Director</string>
-  <key>CFBundleVersion</key><string>3</string>
+  <key>CFBundleVersion</key><string>4</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
   <key>CFBundleExecutable</key><string>Danru</string>
   <key>CFBundlePackageType</key><string>APPL</string>

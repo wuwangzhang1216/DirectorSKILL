@@ -25,14 +25,14 @@ struct Conversation: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack {
-                if studio.draft { Text("讨论剧本").font(.headline) } else { ScopeMenu().disabled(busy) }
+                if (studio.film?.shots?.count ?? 0) > 1 { ScopeMenu().disabled(busy) }
                 Spacer()
-                ToolIcon(symbol: "xmark", title: "关闭") { dismiss() }.disabled(busy)
+                ToolIcon(symbol: .close, title: "关闭") { dismiss() }.disabled(busy)
             }
             ScrollViewReader { reader in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Text(studio.draft ? studio.story : studio.film?.script ?? "")
+                        Text(studio.film?.optimizedPrompt ?? studio.film?.script ?? "")
                             .foregroundStyle(.secondary).textSelection(.enabled)
                         ForEach(studio.lines) { line in
                             VStack(alignment: .leading, spacing: 4) {
@@ -52,11 +52,11 @@ struct Conversation: View {
                 Text("已切换镜头，先聊聊这一镜的调整。").foregroundStyle(.secondary)
             }
             HStack(spacing: 12) {
-                TextField("想怎么调整剧情或拆镜？", text: $question, axis: .vertical)
+                TextField("和导演聊聊你的想法…", text: $question, axis: .vertical)
                     .lineLimit(1...5).textFieldStyle(.plain).focused($focused)
                     .onSubmit(ask)
                 if busy {
-                    ProgressView().controlSize(.small)
+                    ThinkingText("思考中").font(.callout).padding(.horizontal, 6)
                 } else {
                     SendAction(
                         label: "发送", enabled: !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
@@ -67,13 +67,9 @@ struct Conversation: View {
                 Button("清空讨论") { studio.lines = [] }.buttonStyle(QuietButton()).disabled(
                     busy || studio.lines.isEmpty)
                 Spacer()
-                Button(studio.draft ? "按方案制作" : "按方案修改") {
+                Button("按方案修改") {
                     dismiss()
-                    if studio.draft {
-                        studio.produce(withDiscussion: true)
-                    } else {
-                        studio.modify("按照刚才讨论中最后确定的方案修改。", withDiscussion: true)
-                    }
+                    studio.modify("按照刚才讨论中最后确定的方案修改。", withDiscussion: true)
                 }
                 .buttonStyle(ActionButton())
                 .disabled(
@@ -96,7 +92,7 @@ struct Conversation: View {
 
     private func ask() {
         guard !busy, !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        let role = studio.draft ? "你" : "你 · " + (studio.target.map { "镜头 " + $0 } ?? "全片")
+        let role = "你 · " + (studio.target.map { "镜头 " + $0 } ?? "全片")
         studio.lines.append(Line(role: role, text: question))
         question = ""
         problem = ""
@@ -119,7 +115,7 @@ struct ScopeMenu: View {
     @EnvironmentObject var studio: Studio
     var body: some View {
         Selector(kind: .scope) {
-            SelectorLabel(title: studio.target.map { "镜头 " + $0 } ?? "全片", icon: "film")
+            SelectorLabel(title: studio.target.map { "镜头 " + $0 } ?? "全片", icon: .shots)
         }.help("切换镜头或选择全片重新拆镜")
     }
 }
@@ -130,14 +126,16 @@ struct ChangeBar: View {
     @State private var instruction = ""
     var body: some View {
         HStack(spacing: 7) {
-            ScopeMenu()
-            TextField(studio.target == nil ? "调整剧本、拆镜或节奏…" : "只改选中镜头，其他镜头保持不变…", text: $instruction)
+            if (studio.film?.shots?.count ?? 0) > 1 { ScopeMenu() }
+            TextField(studio.target == nil ? "想怎么调整这段视频？" : "只改选中镜头，其他镜头保持不变…", text: $instruction)
                 .textFieldStyle(.plain).focused($focused).onSubmit(submit)
-            Button("讨论") {
+            Button {
                 studio.player.pause()
                 studio.pendingQuestion = instruction
                 instruction = ""
                 studio.talking = true
+            } label: {
+                HStack(spacing: 5) { Glyph(.chat); Text("讨论") }
             }.buttonStyle(QuietButton())
             SendAction(label: "应用修改", enabled: !clean.isEmpty, size: 30, action: submit).help("修改并保存新版")
         }.padding(.horizontal, 10).padding(.vertical, 9)

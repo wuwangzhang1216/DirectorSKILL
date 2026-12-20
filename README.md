@@ -14,9 +14,9 @@ A Codex / Claude Code skill that turns a script, a paragraph of prose, or a sing
 
 ## Danru for Mac
 
-[Danru.app](macOS) (淡入 in Chinese) is a native macOS application built with SwiftUI and AVKit. Open it, enter a story or screenplay, choose one of 20 director lenses and click the up arrow (⌘Return) to start production. Use **讨论** first to explore alternative cuts with Codex. Switch between a shot and the full cut during a discussion. Each version keeps a separate conversation while the app is open. Use **按方案制作** or **按方案修改** to apply the agreed plan.
+[Danru.app](macOS) (淡入 in Chinese) is a native SwiftUI and AVKit app. Enter your idea, choose a director and click **优化提示词** (Optimize prompt). Codex uses a short selection of the director’s visual techniques to rewrite the text. Edit the result in place or use **原文** to compare it with your input. Click **生成视频** (Generate video) to render the edited prompt. ⌘Return runs the current step.
 
-The app keeps the script, the shot boundaries and the animation sources together. Select a shot below the player to jump to it. Describe a local change in the field below, or switch to **全片** to revise the script, split or combine shots. A change starts from a copy of the current sources and render cache. The parent remains available through the back button and **作品库**. The folder button opens the editable project in Finder. Press ⌘S to export the movie.
+New projects default to a continuous take. The local animation engine renders the movie directly, skipping storyboard images and draft video. Open the prompt from the toolbar or press ⌘S to export the movie. Use the field below the player to request a change, or **讨论** to refine it with Codex. Each revision copies the project and reuses unchanged clips. **作品库** keeps earlier versions and older storyboard projects accessible.
 
 ### Build the Mac application
 
@@ -33,7 +33,7 @@ open .build/Danru.app
 
 Keep the Python environment in place. The build embeds the skill files, renderer and [sample movie](assets/pond.mp4), and records the local Python executable. Rebuild after updating the skill. This is a locally signed development app. It reads and writes projects under `~/Movies/DirectorSKILL`. Keep project logs private. They can contain briefs and command output.
 
-Codex discussion and production use the signed-in account. Rendering is local. The private child process uses standard input and output. The code animation route uses a workspace-write sandbox for production, with a single active render job and a 30-minute timeout. Use trusted briefs and review scene code before running it manually. Preview and export do not require a new generation.
+Prompt optimization, discussion and production use the signed-in account. Rendering is local. The private child process uses standard input and output. The code animation route uses a workspace-write sandbox for production, with a single active render job and a 30-minute timeout. Use trusted briefs and review scene code before running it manually. Preview and export do not require a new generation.
 
 **Inside an agent**, ask “Use cinematic-director to make a six-second, 16:9 original animated MP4. A tiny ship reaches a silent gate on a salt lake. Use the Villeneuve lens and give me the editable project.” For a plan alone, say so. To render without Codex, run `python3 scripts/studio.py init pond --example koi`, then `python3 pond/studio.py final --jobs 2`. See [the editable shot format and revision workflow](references/local-production.md) and the [upstream license](scripts/LICENSE.animate-shots).
 
@@ -319,9 +319,9 @@ The MIT grant covers the skill files. The usage rule above is not a licence cond
 
 ## 淡入（Danru）Mac 版
 
-打开 [Danru.app](macOS)，输入剧情或完整剧本，选择一位导演，点输入框右下角的 **↑** 开始制作（⌘Return）。也可以先点 **讨论**，和 Codex 一起推敲剧本与镜头，确定后再制作。在讨论窗口可随时切换镜头与全片，点 **按方案制作** 或 **按方案修改** 才会执行。应用打开期间，每个版本各自保留讨论。
+在 [淡入](macOS) 输入创意，选择导演，点 **优化提示词**。Codex 只根据所选导演的构图、运镜、光色和节奏来润色文字。可以直接改，也可以点 **原文** 对照。确认后点 **生成视频**，使用当前提示词制作。⌘Return 执行当前步骤。
 
-成片下方的镜头可直接跳转。选中某一镜，在下方输入修改要求。需要拆镜、合镜、改剧情时，选择 **全片**。每次修改都沿用原有工程和缓存，另存为新版。通过返回按钮或 **作品库** 回看旧版。点文件夹图标在访达打开工程，按 ⌘S 导出视频。
+新作品默认连续拍摄，直接在本机渲染动画，跳过分镜图和小样。工具栏可以查看提示词，按 ⌘S 导出视频。成片下方可直接输入修改要求，也可以先点 **讨论**，确定后点 **按方案修改**。每次修改沿用原工程和未变动的镜头缓存，另存为新版。**作品库** 保留历史版本和旧工程的剧本、分镜。
 
 ### 构建 Mac 应用
 
@@ -338,7 +338,7 @@ open .build/Danru.app
 
 应用打包了技能、渲染器和[锦鲤示例](assets/pond.mp4)，采用本机临时签名。保留构建时的 Python 环境，更新技能后重新构建。工程在 `~/Movies/DirectorSKILL`，日志可能包含剧情与命令输出，请妥善保管。
 
-讨论和创作会使用当前 Codex 账户额度。应用通过本机子进程调用 Codex，在工程写入沙箱中编写和执行场景代码，本机渲染。单次制作限时 30 分钟。请使用可信剧情，手动运行工程前检查场景代码。回看和导出已有影片不会触发创作。
+优化提示词、讨论和生成视频会使用当前 Codex 账户额度。应用通过本机子进程调用 Codex，在工程写入沙箱中编写和执行场景代码，本机渲染。单次制作限时 30 分钟。请使用可信剧情，手动运行工程前检查场景代码。回看和导出已有影片不会触发创作。
 
 **直接在助手中使用**。例如「用 cinematic-director，维伦纽瓦风格。盐湖黄昏，一叶小帆穿过从水下升起的黑环。直接生成 6 秒横屏原创动画 MP4，保留工程。」只要方案也可以明确说只写剧本或分镜。离线体验可先运行 `python3 scripts/studio.py init pond --example koi`，再运行 `python3 pond/studio.py final --jobs 2`。[可编辑分镜与改稿流程](references/local-production.md) · [上游许可](scripts/LICENSE.animate-shots)
 

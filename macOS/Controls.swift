@@ -89,7 +89,7 @@ struct QuietButton: ButtonStyle {
     func makeBody(configuration: ButtonStyleConfiguration) -> some View {
         let colors = StudioPalette(scheme: scheme)
         let active = enabled && hovering
-        let shade = configuration.isPressed ? 0.15 : (active ? 0.09 : (selected ? 0.075 : 0))
+        let shade = configuration.isPressed ? 0.14 : (active ? 0.08 : (selected ? 0.075 : 0))
         configuration.label
             .font(.system(size: 13))
             .foregroundStyle(selected || active ? colors.ink : colors.muted)
@@ -138,22 +138,20 @@ struct SendAction: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Image(systemName: "arrow.up").font(.system(size: size * 0.49, weight: .semibold))
+            Glyph(.send, size: size * 0.7)
         }.buttonStyle(ActionButton(size: size, round: true))
             .accessibilityLabel(label).disabled(!enabled)
     }
 }
 
 struct ToolIcon: View {
-    let symbol: String
+    let symbol: Glyph.Name
     let title: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .regular))
-                .frame(width: 18, height: 18)
+            Glyph(symbol, size: 20)
         }.buttonStyle(QuietButton.tool())
             .accessibilityLabel(title).help(title)
     }
@@ -161,17 +159,16 @@ struct ToolIcon: View {
 
 struct SelectorLabel: View {
     let title: String
-    var icon: String? = nil
+    var icon: Glyph.Name? = nil
     var ratio: String? = nil
     var body: some View {
         HStack(spacing: 6) {
             if let icon {
-                Image(systemName: icon).font(.system(size: 14, weight: .regular)).frame(width: 16)
+                Glyph(icon, size: 18)
             }
             if let ratio { FrameSymbol(ratio: ratio) }
             Text(title)
-            Image(systemName: "chevron.down")
-                .font(.system(size: 9, weight: .medium)).opacity(0.8)
+            Glyph(.chevron, size: 13).rotationEffect(.degrees(90)).opacity(0.8)
         }.fixedSize()
     }
 }
@@ -179,12 +176,6 @@ struct SelectorLabel: View {
 struct FrameSymbol: View {
     let ratio: String
     var body: some View {
-        RoundedRectangle(cornerRadius: 2.4, style: .continuous)
-            .strokeBorder(style: StrokeStyle(lineWidth: 1.25))
-            .frame(
-                width: ratio == "16:9" ? 16 : (ratio == "1:1" ? 13 : 10),
-                height: ratio == "9:16" ? 16 : (ratio == "1:1" ? 13 : 10)
-            )
-            .frame(width: 16, height: 16).accessibilityHidden(true)
+        Glyph(ratio == "16:9" ? .wide : (ratio == "1:1" ? .square : .portrait), size: 20)
     }
 }

@@ -23,7 +23,7 @@ private struct Option: Identifiable {
     let id: String
     let title: String
     var detail = ""
-    var icon: String?
+    var icon: Glyph.Name?
     var selected = false
 }
 
@@ -117,7 +117,7 @@ private struct ChoicePanel: View {
                 Option(id: String($0), title: "\($0) 秒", selected: studio.seconds == $0)
             }
         case .scope:
-            var items = [Option(id: "", title: "全片", icon: "film", selected: studio.target == nil)]
+            var items = [Option(id: "", title: "全片", icon: .shots, selected: studio.target == nil)]
             for shot in studio.film?.shots ?? [] {
                 let title = "\(shot.id)   \(shot.beat)"
                 items.append(Option(id: shot.id, title: title, selected: studio.target == shot.id))
@@ -125,17 +125,17 @@ private struct ChoicePanel: View {
             return items
         case .library:
             var items = studio.library.map { film in
-                let detail = film.state == "ready" ? (film.change ?? "") : film.status
+                let detail = film.state == "ready" ? (film.change ?? "") : (film.state == "running" ? "制作中" : film.status)
                 return Option(
                     id: film.id, title: film.displayName, detail: detail,
-                    icon: film.parent == nil ? "film" : "arrow.turn.down.right",
+                    icon: film.parent == nil ? .video : .version,
                     selected: !studio.draft && film.id == studio.film?.id)
             }
             items.append(
                 Option(
-                    id: "demo", title: "示例 · 锦鲤夜曲", icon: "play.rectangle",
+                    id: "demo", title: "示例 · 锦鲤夜曲", icon: .play,
                     selected: !studio.draft && studio.film?.id == "demo"))
-            items.append(Option(id: "folder", title: "在访达中打开", icon: "folder"))
+            items.append(Option(id: "folder", title: "在访达中打开", icon: .folder))
             return items
         }
     }
@@ -188,7 +188,7 @@ private struct ChoicePanel: View {
         VStack(alignment: .leading, spacing: 0) {
             if kind == .lens {
                 HStack(spacing: 7) {
-                    Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .medium))
+                    Glyph(.search, size: 17)
                     TextField("搜索导演", text: $query).textFieldStyle(.plain)
                         .focused($focus, equals: .search)
                         .onSubmit { if let choice = highlight ?? rows.first?.id { select(choice) } }
@@ -210,10 +210,7 @@ private struct ChoicePanel: View {
                                 HStack(spacing: 9) {
                                     if kind == .ratio { FrameSymbol(ratio: row.id) }
                                     if let icon = row.icon {
-                                        Image(systemName: icon).font(.system(size: 13)).foregroundStyle(
-                                            colors.muted
-                                        )
-                                        .frame(width: 17)
+                                        Glyph(icon, size: 18).foregroundStyle(colors.muted)
                                     }
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(row.title).lineLimit(1)
@@ -226,7 +223,7 @@ private struct ChoicePanel: View {
                                     }
                                     Spacer(minLength: 3)
                                     if row.selected {
-                                        Image(systemName: "checkmark").font(.system(size: 12, weight: .medium))
+                                        Glyph(.check, size: 17)
                                     }
                                 }
                                 .padding(.horizontal, 10).frame(height: row.detail.isEmpty ? rowHeight : 45)

@@ -1,7 +1,9 @@
 """Test the real stdio protocol without consuming account usage."""
 
+import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -14,10 +16,11 @@ from unittest.mock import patch
 ROOT = Path(os.environ.get("DIRECTOR_TEST_ROOT", Path(__file__).resolve().parents[1]))
 SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from desktop import dispatch
-from production import STYLES, Productions, brief, prompt, validate_revision
+from desktop import dispatch, optimize
+from production import STYLES, Productions, brief, completed, prompt, validate_revision
 
 SPEC = dict(story="一封未寄出的信", style="wong_kar_wai", aspect="16:9", seconds=6)
+DIRECT = dict(SPEC, optimizedPrompt="从窗框外缓慢推近，雨滴沿玻璃滑落，一只手收回蓝色信封。")
 
 
 class SnapshotTests(unittest.TestCase):
@@ -66,13 +69,13 @@ class DesktopTests(unittest.TestCase):
         self.fake = root / "codex"
         self.fake.write_text("#!/bin/sh\nexec sleep 25\n")
         self.fake.chmod(0o700)
-        env = {**os.environ, "PATH": str(root) + os.pathsep + os.environ["PATH"]}
+        self.env = {**os.environ, "PATH": str(root) + os.pathsep + os.environ["PATH"]}
         self.worker = subprocess.Popen(
             [sys.executable, "-u", str(SCRIPTS / "desktop.py"), str(root / "Films")],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
-            env=env,
+            env=self.env,
         )
         self.addCleanup(self.close)
 
@@ -98,6 +101,100 @@ class DesktopTests(unittest.TestCase):
         for changes in [dict(story=" "), dict(style="../"), dict(aspect="3:2"), dict(seconds=99)]:
             self.assertIn("error", self.send("produce", brief=dict(SPEC, **changes)))
         self.assertEqual(self.send("load")["films"], [])
+
+    def test_optimize_returns_only_approved_cli_output(self):
+        self.fake.write_text(
+            """#!/bin/sh
+echo "CLI progress"
+printf '%s\n' "$@" > "$0.args"
+cat > "$0.task"
+while [ "$#" -gt 1 ]; do
+    if [ "$1" = "--output-last-message" ]; then
+        echo "  灯箱的倒影在积水里轻轻晃动。  " > "$2"
+        exit 0
+    fi
+    shift
+done
+exit 1
+"""
+        )
+        run = subprocess.run(
+            [sys.executable, "-B", str(SCRIPTS / "desktop.py"), "--optimize"],
+            env=self.env,
+            input=json.dumps(dict(SPEC, aspect="9:16", seconds=120)),
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stdout, "灯箱的倒影在积水里轻轻晃动。\n")
+        args = self.fake.with_suffix(".args").read_text().splitlines()
+        self.assertIn("read-only", args)
+        self.assertIn("--ignore-user-config", args)
+        self.assertIn("shell_tool", args)
+        task = self.fake.with_suffix(".task").read_text()
+        self.assertIn("120 秒", task)
+        self.assertIn("9:16", task)
+        self.assertIn(SPEC["story"], task)
+        self.assertIn("摄影机贴得太近", task)
+        self.assertNotIn("SKILL.md", task)
+        self.assertNotIn("Worked example", task)
+
+    def test_all_directors_supply_distinct_visual_cues(self):
+        with patch("desktop.ask_codex", return_value="已润色") as ask:
+            for style in STYLES:
+                self.assertEqual(optimize(dict(SPEC, style=style)), "已润色")
+        cues = set()
+        for call in ask.call_args_list:
+            text = call.args[0].split("导演手法：\n")[1].split("\n用户输入：")[0]
+            self.assertGreaterEqual(len(text.splitlines()), 5)
+            cues.add(text)
+        self.assertEqual(len(cues), len(STYLES))
+
+    def test_invalid_inputs_do_not_start_a_job(self):
+        with patch("desktop.ask_codex") as ask:
+            with self.assertRaises(ValueError):
+                optimize(dict(SPEC, style="../other"))
+            ask.assert_not_called()
+            ask.return_value = "  "
+            with self.assertRaises(ValueError):
+                optimize(SPEC)
+        for value in [None, "", " \n ", 123, False, "x" * 32001, "a\0b"]:
+            self.assertIn("error", self.send("produce", brief=dict(SPEC, optimizedPrompt=value)))
+        self.assertEqual(self.send("load")["films"], [])
+
+    def test_direct_job_keeps_story_but_renders_only_the_edited_prompt(self):
+        packet = self.send("produce", brief=DIRECT, discussion="过期方案")
+        film = packet["film"]
+        self.assertEqual(film["story"], SPEC["story"])
+        self.assertEqual(film["optimizedPrompt"], DIRECT["optimizedPrompt"])
+        self.assertEqual(packet["films"][0]["optimizedPrompt"], DIRECT["optimizedPrompt"])
+        message = prompt(film)
+        self.assertIn(DIRECT["optimizedPrompt"], message)
+        self.assertIn("target_seconds 6", message)
+        self.assertIn("studio.py final", message)
+        self.assertNotIn("studio.py verify", message)
+        self.assertNotIn("studio.py plan", message)
+        for text in [SPEC["story"], "过期方案", "SKILL.md", "local-production.md", "3 connected", "preview"]:
+            self.assertNotIn(text, message)
+        self.send("stop", id=film["id"])
+        self.assertEqual(self.finished(film["id"]), "cancelled")
+
+    def test_direct_revision_keeps_the_parent_prompt_and_cache(self):
+        source = self.parent()
+        metadata = source.with_suffix(".json")
+        spec = json.loads(metadata.read_text())
+        metadata.write_text(json.dumps(dict(spec, optimizedPrompt=DIRECT["optimizedPrompt"])))
+        change = "让光斑更小"
+        film = self.send("modify", id=source.name, target="ink", change=change)["film"]
+        self.assertEqual(film["optimizedPrompt"], DIRECT["optimizedPrompt"])
+        message = prompt(film)
+        self.assertIn(change, message)
+        self.assertIn("only shot ink", message)
+        self.assertNotIn("preview", message)
+        self.assertTrue((self.root / film["id"] / ".shots" / "test").is_file())
+        self.send("stop", id=film["id"])
+        self.assertEqual(self.finished(film["id"]), "cancelled")
 
     def test_cancel_and_retry(self):
         job = self.send("produce", brief=SPEC)
@@ -173,3 +270,63 @@ class DesktopTests(unittest.TestCase):
         (after / "director.json").write_text(json.dumps(plan))
         with self.assertRaisesRegex(ValueError, "边界"):
             validate_revision(before, after, "ink")
+
+
+@unittest.skipUnless(
+    all(shutil.which(name) for name in ("ffmpeg", "ffprobe"))
+    and all(importlib.util.find_spec(name) for name in ("PIL", "numpy")),
+    "The full render check runs on the offline renderer job.",
+)
+class DirectRenderTests(unittest.TestCase):
+    def test_verified_final_without_intermediate_renders(self):
+        with TemporaryDirectory() as folder:
+            project = Path(folder).resolve() / "clip"
+            subprocess.run(
+                [sys.executable, "-B", str(SCRIPTS / "studio.py"), "init", str(project)],
+                check=True,
+                capture_output=True,
+            )
+            shutil.copyfile(ROOT / "assets/stage.py", project / "stage.py")
+            plan = dict(
+                title="过桥",
+                script="一颗球弹向对岸。",
+                size=[1280, 720],
+                fps=24,
+                single_take=True,
+                shots=[
+                    dict(
+                        id="01",
+                        scene="stage",
+                        seconds=6,
+                        beat="起跳",
+                        blocking="跃起",
+                        move="定",
+                        anchors="球",
+                    )
+                ],
+            )
+            (project / "director.json").write_text(json.dumps(plan))
+            result = subprocess.run(
+                [sys.executable, "-B", "studio.py", "final"], cwd=project, capture_output=True, timeout=60
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(completed(project, DIRECT))
+            self.assertFalse(completed(project, SPEC))
+            self.assertFalse(completed(project, dict(DIRECT, seconds=10)))
+            out = project / "out"
+            report = out / "final.json"
+            saved = report.read_bytes()
+            report.write_text(json.dumps(dict(json.loads(saved), film_hash="forged")))
+            self.assertFalse(completed(project, DIRECT))
+            forged = json.loads(saved)
+            forged["shots"][0]["key"] = "../forged"
+            report.write_text(json.dumps(forged))
+            self.assertFalse(completed(project, DIRECT))
+            report.write_bytes(saved)
+            for name in ("director.md", "final.jpg", "final.mp4", "final.json"):
+                path = out / name
+                path.rename(out / "missing")
+                self.assertFalse(completed(project, DIRECT))
+                (out / "missing").rename(path)
+            (out / "final.mp4").write_bytes(b"fake movie")
+            self.assertFalse(completed(project, DIRECT))

@@ -22,7 +22,8 @@ done
 test -x "$contents/MacOS/Danru"
 test -s "$resources/Danru.icns"
 test -s "$resources/Opening.png"
-for file in SKILL.md references/local-production.md scripts/LICENSE.animate-shots assets/pond.mp4; do
+diff -qr macOS/OpenAIIcons "$resources/OpenAIIcons"
+for file in SKILL.md scripts/desktop.py scripts/production.py references/local-production.md scripts/LICENSE.animate-shots assets/pond.mp4; do
   cmp "$file" "$skill/$file"
 done
 

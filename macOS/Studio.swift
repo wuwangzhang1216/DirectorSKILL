@@ -1,5 +1,6 @@
 import AVKit
 import AppKit
+import Darwin
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -45,18 +46,17 @@ struct Film: Decodable, Identifiable {
     let size: [Int]?
     let fps: Int?
     let error: String?
+    let created: TimeInterval?
+    let optimizedPrompt: String?
+
     var displayName: String {
         if let title, !title.isEmpty { return title }
-        return String((story ?? "新作品").prefix(24))
+        if let name = Screenplay.title(from: story ?? "") { return name }
+        return String((story ?? "新作品").prefix(24)).replacingOccurrences(of: "\n", with: " ")
     }
     var status: String {
         switch state {
-        case "running":
-            if media?.contains("preview.mp4") == true { return "正在导出成片" }
-            if media?.contains("board.jpg") == true { return "正在渲染小样" }
-            if let target { return "正在修改镜头 " + target }
-            if parent != nil { return "正在调整分镜" }
-            return shots == nil ? "正在编写剧本与分镜" : "正在制作镜头"
+        case "running": return phase.label
         case "cancelled": return "已停止制作"
         case "failed": return error ?? "未完成导出"
         case "interrupted": return "上次制作已中断"
@@ -86,6 +86,25 @@ final class Studio: ObservableObject {
     @Published var film: Film?
     @Published var active: String?
     @Published var story = ""
+    @Published var composing = false {
+        didSet { if composing && isOptimizing { cancelOptimization() } }
+    }
+    @Published private var polished: PromptDraft?
+    @Published private var viewingStory = false
+    @Published private var optimization: Process?
+    var isOptimizing: Bool { optimization != nil }
+    var hasPrompt: Bool { polished?.source == promptSource }
+    var editingPrompt: Bool { hasPrompt && !viewingStory }
+    var editorText: String {
+        get { editingPrompt ? (polished?.text ?? "") : story }
+        set {
+            if isOptimizing { cancelOptimization() }
+            if editingPrompt { polished?.text = newValue } else { story = newValue }
+        }
+    }
+    private var promptSource: PromptSource { PromptSource(story: story, style: style, aspect: aspect, seconds: seconds) }
+    func switchText() { if !composing { viewingStory.toggle() } }
+
     @Published var style = "wong_kar_wai"
     @Published var aspect = "16:9"
     @Published var seconds = 10
@@ -93,6 +112,9 @@ final class Studio: ObservableObject {
     @Published var message: String?
     @Published var movie: URL?
     @Published var isStarting = false
+    @Published private(set) var stoppingID: String?
+    @Published var durationChoice: DurationChoice?
+    private(set) var startingRevision = false
     @Published var selection = 0
     @Published var online = false
     @Published var draft = true
@@ -129,10 +151,18 @@ final class Studio: ObservableObject {
         guard let id = film?.id, id != "demo" else { return nil }
         return root.appendingPathComponent(id)
     }
-    var canProduce: Bool {
-        online && configuration?.missing.isEmpty == true && active == nil && !isStarting
-            && !story.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && story.unicodeScalars.count <= 32000
+    var canExport: Bool {
+        !draft && !isStarting && film?.state == "ready" && movie != nil
+    }
+    var missingTools: [String] {
+        let missing = configuration?.missing ?? []
+        return editingPrompt ? missing : missing.filter { $0 == "codex" }
+    }
+    var canSubmit: Bool {
+        online && configuration != nil && missingTools.isEmpty && (!editingPrompt || active == nil)
+            && !composing && !isStarting && !isOptimizing
+            && !editorText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && editorText.unicodeScalars.count <= 32000 && story.unicodeScalars.count <= 32000
     }
 
     func connect() {
@@ -157,6 +187,7 @@ final class Studio: ObservableObject {
         worker.executableURL = URL(fileURLWithPath: python)
         worker.currentDirectoryURL = resources
         worker.arguments = ["-B", "-u", resources.appendingPathComponent("scripts/desktop.py").path, root.path]
+        _ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
         worker.standardInput = input
         worker.standardOutput = output
         output.fileHandleForReading.readabilityHandler = { [weak self] handle in
@@ -170,6 +201,8 @@ final class Studio: ObservableObject {
         worker.terminationHandler = { [weak self] _ in
             DispatchQueue.main.async {
                 self?.online = false
+                self?.active = nil
+                self?.stoppingID = nil
                 self?.isStarting = false
                 self?.message = "制作进程已退出。请检查 Python 3.10+ 环境并重新启动 \(Danru.displayName)。"
             }
@@ -198,6 +231,7 @@ final class Studio: ObservableObject {
     }
 
     func shutdown() {
+        cancelOptimization()
         timer?.invalidate()
         if let timeObserver {
             player.removeTimeObserver(timeObserver)
@@ -216,6 +250,7 @@ final class Studio: ObservableObject {
             expecting += 1
         } catch {
             message = error.localizedDescription
+            stoppingID = nil
             isStarting = false
         }
     }
@@ -229,7 +264,8 @@ final class Studio: ObservableObject {
             do {
                 let reply = try JSONDecoder().decode(Response.self, from: line)
                 if let error = reply.error {
-                    if isStarting && conversationID == nil { draft = true }
+                    stoppingID = nil
+                    if isStarting && !startingRevision { draft = true }
                     message = error
                     isStarting = false
                     continue
@@ -238,6 +274,7 @@ final class Studio: ObservableObject {
                 guard let current = reply.film else { continue }
                 library = reply.films ?? []
                 active = reply.active
+                if stoppingID != active { stoppingID = nil }
                 if fillOnSelect, let text = current.story {
                     story = text
                     style = current.style ?? style
@@ -254,6 +291,7 @@ final class Studio: ObservableObject {
                 updateMovie(current)
             } catch {
                 message = error.localizedDescription
+                stoppingID = nil
                 isStarting = false
             }
         }
@@ -276,6 +314,7 @@ final class Studio: ObservableObject {
     }
 
     func choose(_ id: String, fill: Bool = true) {
+        cancelOptimization()
         draft = false
         page = .preview
         fillOnSelect = fill
@@ -283,6 +322,10 @@ final class Studio: ObservableObject {
     }
 
     func create() {
+        cancelOptimization()
+        composing = false
+        polished = nil
+        viewingStory = false
         draft = true
         story = ""
         loadConversation(nil)
@@ -292,6 +335,7 @@ final class Studio: ObservableObject {
     }
 
     func revise() {
+        composing = false
         target = nil
         loadConversation(nil)
         if let film, let text = film.story {
@@ -299,29 +343,94 @@ final class Studio: ObservableObject {
             style = film.style ?? style
             aspect = film.aspect ?? aspect
             seconds = Int(film.seconds)
+            polished = film.optimizedPrompt.map { PromptDraft(source: promptSource, text: $0) }
+            viewingStory = false
         }
         draft = true
         player.pause()
     }
 
-    func produce(withDiscussion: Bool = false) {
-        guard canProduce else { return }
+    func submit(confirmed: Bool = false) {
+        guard draft, canSubmit else { return }
+        if editingPrompt, let prompt = polished?.text {
+            generate(prompt)
+            return
+        }
+        if !confirmed, let suggested = DurationChoice.detect(in: story),
+           suggested != seconds, configuration?.lengths.contains(suggested) == true {
+            durationChoice = DurationChoice(suggested: suggested)
+            return
+        }
+        let source = promptSource
+        do {
+            let process = Process()
+            let input = Pipe()
+            let output = Pipe()
+            let bytes = try JSONEncoder().encode(source)
+            process.executableURL = worker.executableURL
+            process.arguments = ["-B", resources.appendingPathComponent("scripts/desktop.py").path, "--optimize"]
+            process.environment = worker.environment
+            _ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
+            process.standardInput = input
+            process.standardOutput = output
+            try process.run()
+            optimization = process
+            Task {
+                let response = await Task.detached {
+                    do {
+                        try input.fileHandleForWriting.write(contentsOf: bytes)
+                        try input.fileHandleForWriting.close()
+                        let data = output.fileHandleForReading.readDataToEndOfFile()
+                        process.waitUntilExit()
+                        guard process.terminationStatus == 0 else { return "" }
+                        return String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+                    } catch {
+                        try? input.fileHandleForWriting.close()
+                        if process.isRunning { process.terminate() }
+                        return ""
+                    }
+                }.value
+                guard optimization === process else { return }
+                optimization = nil
+                guard draft, source == promptSource else { return }
+                guard !response.isEmpty, response.unicodeScalars.count <= 32000 else {
+                    message = "提示词优化未完成，原文已保留。请检查 Codex 登录后重试。"
+                    return
+                }
+                polished = PromptDraft(source: source, text: response)
+                viewingStory = false
+            }
+        } catch {
+            message = "无法启动提示词优化，原文已保留。"
+        }
+    }
+
+    func cancelOptimization() {
+        if let optimization, optimization.isRunning { optimization.terminate() }
+        optimization = nil
+    }
+
+    private func generate(_ prompt: String) {
+        startingRevision = false
         isStarting = true
         draft = false
         page = .preview
         fillOnSelect = false
         player.pause()
-        let brief: [String: Any] = ["story": story, "style": style, "aspect": aspect, "seconds": seconds]
-        send(["action": "produce", "brief": brief, "discussion": withDiscussion ? discussion : ""])
+        let brief: [String: Any] = [
+            "story": story, "style": style, "aspect": aspect, "seconds": seconds, "optimizedPrompt": prompt,
+        ]
+        send(["action": "produce", "brief": brief])
     }
 
     func scope(_ id: String?) {
-        target = id
+        target = (film?.shots?.count ?? 0) > 1 ? id : nil
     }
 
     func modify(_ change: String, withDiscussion: Bool = false) {
         guard let film, film.state == "ready", active == nil, online, !isStarting else { return }
         player.pause()
+        startingRevision = true
         isStarting = true
         page = .preview
         var edit: [String: Any] = [
@@ -332,23 +441,18 @@ final class Studio: ObservableObject {
     }
 
     func discuss() async throws -> String {
-        let script = draft ? story : (film?.script ?? "")
-        let scenes: [[String: Any]] =
-            draft
-            ? []
-            : (film?.shots ?? []).map { shot in
-                [
-                    "id": shot.id, "beat": shot.beat, "action": shot.action, "camera": shot.camera,
-                    "start": shot.start, "end": shot.end, "entry": shot.entry ?? "", "exit": shot.exit ?? "",
-                ]
-            }
+        guard !draft, let film else { throw CocoaError(.fileReadUnknown) }
+        let scenes: [[String: Any]] = (film.shots ?? []).map { shot in
+            [
+                "id": shot.id, "beat": shot.beat, "action": shot.action, "camera": shot.camera,
+                "start": shot.start, "end": shot.end, "entry": shot.entry ?? "", "exit": shot.exit ?? "",
+            ]
+        }
         let request: [String: Any] = [
-            "story": script, "shots": scenes, "target": target ?? "全片", "dialogue": discussion,
-            "previousChange": draft ? "" : (film?.change ?? ""),
-            "previousDiscussion": draft ? "" : (film?.discussion ?? ""),
-            "style": draft ? style : (film?.style ?? style),
-            "seconds": draft ? seconds : Int(film?.seconds ?? Double(seconds)),
-            "aspect": draft ? aspect : (film?.aspect ?? aspect),
+            "story": film.optimizedPrompt ?? film.script ?? "", "shots": scenes,
+            "target": target ?? "全片", "dialogue": discussion,
+            "previousChange": film.change ?? "", "previousDiscussion": film.discussion ?? "",
+            "style": film.style ?? style, "seconds": Int(film.seconds), "aspect": film.aspect ?? aspect,
         ]
         let bytes = try JSONSerialization.data(withJSONObject: request)
         let interpreter = worker.executableURL
@@ -361,6 +465,7 @@ final class Studio: ObservableObject {
             child.environment = env
             let stdin = Pipe()
             let stdout = Pipe()
+            _ = fcntl(stdin.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
             child.standardInput = stdin
             child.standardOutput = stdout
             try child.run()
@@ -376,7 +481,9 @@ final class Studio: ObservableObject {
     }
 
     func stop() {
-        if let active { send(["action": "stop", "id": active]) }
+        guard let active, active == film?.id, stoppingID == nil, online else { return }
+        stoppingID = active
+        send(["action": "stop", "id": active])
     }
 
     func jump(_ shot: Shot) {
@@ -389,7 +496,7 @@ final class Studio: ObservableObject {
     }
 
     func exportMovie() {
-        guard let movie else { return }
+        guard canExport, let movie else { return }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.mpeg4Movie]
         panel.nameFieldStringValue = (film?.displayName ?? Danru.displayName) + ".mp4"
