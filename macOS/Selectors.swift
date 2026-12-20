@@ -113,7 +113,8 @@ private struct ChoicePanel: View {
                 Option(id: $0, title: $0, selected: studio.aspect == $0)
             }
         case .duration:
-            return (studio.configuration?.lengths ?? []).map {
+            let automatic = Option(id: String(PromptSource.automatic), title: "自动", selected: studio.automaticDuration)
+            return [automatic] + (studio.configuration?.lengths ?? []).map {
                 Option(id: String($0), title: "\($0) 秒", selected: studio.seconds == $0)
             }
         case .scope:

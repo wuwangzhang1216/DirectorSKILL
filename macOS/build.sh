@@ -13,7 +13,11 @@ cp macOS/Info.plist "$contents/"
 cp -R macOS/*.lproj macOS/OpenAIIcons "$contents/Resources/"
 cp SKILL.md LICENSE requirements.txt "$skill/"
 cp scripts/*.py scripts/LICENSE.animate-shots "$skill/scripts/"
-cp -R references assets "$skill/"
+cp -R references assets skills "$skill/"
+find "$skill/skills" -name __pycache__ -type d -prune -exec rm -rf {} +
+cinema="$skill/skills/danru-cinema/assets"
+xcrun swiftc -O -swift-version 5 -target "$(uname -m)-apple-macosx14.0" "$cinema/lens.swift" -o "$cinema/DanruLens"
+codesign --force --sign - "$cinema/DanruLens"
 python="$(command -v python3)"
 if [[ -x .venv/bin/python3 ]]; then python="$PWD/.venv/bin/python3"; fi
 printf '%s\n' "$python" > "$skill/interpreter"

@@ -93,10 +93,12 @@ struct ProductionWait: View {
     }
 
     private var summary: String {
+        let film = film ?? (studio.startingRevision ? studio.film : nil)
         let title = film?.title ?? Screenplay.title(from: film?.story ?? studio.story)
         let style = studio.configuration?.styles.first { $0.id == (film?.style ?? studio.style) }?.name
-        let seconds = Int(film?.seconds ?? Double(studio.seconds))
-        return [film == nil || film?.optimizedPrompt != nil ? style : title ?? style, film?.aspect ?? studio.aspect, "\(seconds) 秒"]
+        let seconds = film.map { Int($0.seconds) } ?? studio.outputSeconds
+        return [film == nil || film?.optimizedPrompt != nil ? style : title ?? style, film?.aspect ?? studio.aspect,
+                film?.qualityLabel, seconds.map { "\($0) 秒" }]
             .compactMap { $0 }.joined(separator: "   ·   ")
     }
 
@@ -110,6 +112,7 @@ struct ProductionWait: View {
             Text(summary)
                 .lineLimit(1).truncationMode(.middle)
                 .font(.system(size: 13)).foregroundStyle(StudioPalette(scheme: scheme).muted)
+                .help(film?.productionSummary ?? "")
                 .padding(.top, 9)
             Group {
                 if let film {
@@ -147,6 +150,12 @@ struct ProductionFooter: View {
             if showsDetail {
                 ThinkingText(stopping ? ProductionPhase.stopping.label : film.status)
                 Divider().frame(height: 13)
+            }
+            if !stopping, let percent = film.renderPercent {
+                Text(verbatim: "\(percent)%")
+                    .monospacedDigit().foregroundStyle(.secondary)
+                    .frame(width: 36, alignment: .trailing)
+                    .accessibilityLabel("已渲染 \(percent)%")
             }
             if let created = film.created { Elapsed(start: created).foregroundStyle(.secondary) }
             Button { studio.stop() } label: {

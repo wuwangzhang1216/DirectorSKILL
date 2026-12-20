@@ -90,8 +90,9 @@ struct DanruWindow: View {
             .overlay {
                 if !studio.draft {
                     if studio.isStarting || studio.film?.optimizedPrompt != nil {
-                        Text(studio.isStarting ? "" : studio.film?.title ?? Screenplay.title(from: studio.story) ?? "")
+                        Text(studio.isStarting ? "" : studio.film?.title ?? Screenplay.title(from: studio.film?.story ?? studio.story) ?? "")
                             .font(.system(size: 13, weight: .medium)).lineLimit(1).frame(maxWidth: 318)
+                            .help(studio.isStarting ? "" : studio.film?.productionSummary ?? "")
                     } else {
                         ReviewTabs()
                     }
@@ -185,8 +186,8 @@ struct Composer: View {
                             SelectorLabel(title: studio.aspect, ratio: studio.aspect)
                         }.help("画幅")
                         Selector(kind: .duration) {
-                            SelectorLabel(title: "\(studio.seconds) 秒", icon: .clock)
-                        }.help("时长")
+                            SelectorLabel(title: studio.durationLabel, icon: .clock)
+                        }.help(studio.durationHelp)
                     }.disabled(studio.isOptimizing || studio.composing)
                     Spacer(minLength: 5)
                     submitControls

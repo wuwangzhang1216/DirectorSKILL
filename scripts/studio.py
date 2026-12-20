@@ -202,7 +202,10 @@ def stream(f, jobs):
             yield pending.popleft().result()
 
 
-def encode(f, dest, draft, jobs):
+def encode(f, dest, draft, jobs, progress=None):
+    # The 4K pipeline streams a full-size RGB frame. Give x264 more parallelism
+    # on those projects while preserving the legacy codec settings and caches.
+    cinema = f.shot["scene"] == "danru_camera" and not draft
     cmd = FF + [
         "-f",
         "rawvideo",
@@ -218,7 +221,7 @@ def encode(f, dest, draft, jobs):
         "-c:v",
         "libx264",
         "-threads",
-        "2",
+        "8" if cinema else "2",
         "-pix_fmt",
         "yuv420p",
         "-vf",
@@ -232,7 +235,7 @@ def encode(f, dest, draft, jobs):
         "-crf",
         "21" if draft else "16",
         "-preset",
-        "veryfast" if draft else "fast",
+        "veryfast" if draft or cinema else "fast",
         "-video_track_timescale",
         str(1000 * f.fps),
         "-bf",
@@ -240,8 +243,10 @@ def encode(f, dest, draft, jobs):
         str(dest),
     ]
     with sp.Popen(cmd, stdin=sp.PIPE) as proc:
-        for raw in stream(f, jobs):
+        for i, raw in enumerate(stream(f, jobs), 1):
             proc.stdin.write(raw)
+            if progress and i % 12 == 0:
+                progress(i)
     require(proc.returncode == 0, f"Encoding failed at {f.shot['id']}")
 
 
@@ -405,6 +410,13 @@ def run(args):
         )
         verify(target, frames, cues)
         return
+    rendered = 0
+
+    def progress(i):
+        if args.progress:
+            import director
+            director.write(args.progress, json.dumps({"frames": rendered + i, "total": total}))
+
     cache = HERE / ".shots"
     cache.mkdir(exist_ok=True)
     log = []
@@ -424,9 +436,11 @@ def run(args):
             print(("reuse " if hit else "render ") + f.shot["id"], flush=True)
             if not hit:
                 part = tmp / clip.name
-                encode(f, part, draft, args.jobs)
+                encode(f, part, draft, args.jobs, progress if args.progress else None)
                 require(matches(info(part)[0], w, h, f.n, fps), "Invalid shot file")
                 part.replace(clip)
+            rendered += f.n
+            progress(0)
             lines.append(f"file '../{clip.name}'\nduration {f.n / fps:.9f}\n")
             log.append(
                 dict(id=f.shot["id"], key=key, reused=hit, elapsed=round(time.monotonic() - start, 2))
@@ -438,7 +452,7 @@ def run(args):
             from score import mixdown
 
             mixdown(cues, total / fps, HERE, tmp / "mix.wav", film.get("seed", 0))
-            cmd += ["-i", str(tmp / "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k"]
+            cmd += ["-i", str(tmp / "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "320k" if frames[0].shot["scene"] == "danru_camera" else "192k"]
         part = tmp / target.name
         sp.run(cmd + ["-c:v", "copy", "-movflags", "+faststart", str(part)], check=True)
         result = verify(part, frames, cues)
@@ -465,6 +479,7 @@ if __name__ == "__main__":
         p = sub.add_parser(mode)
         p.add_argument("--jobs", type=int, choices=range(1, 17), default=1)
         p.add_argument("--force", action="store_true")
+        p.add_argument("--progress", type=Path, help=argparse.SUPPRESS)
     sub.add_parser("verify").add_argument("--draft", action="store_true")
     a = ap.parse_args()
     try:

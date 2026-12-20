@@ -48,6 +48,16 @@ struct Film: Decodable, Identifiable {
     let error: String?
     let created: TimeInterval?
     let optimizedPrompt: String?
+    let durationMode: String?
+    let durationReason: String?
+    let quality: String?
+    let optimizationElapsed: TimeInterval?
+    let optimizationUsage: [String: Int]?
+    let productionElapsed: TimeInterval?
+    let productionUsage: [String: Int]?
+    let productionStage: String?
+    let renderedFrames: Int?
+    let totalFrames: Int?
 
     var displayName: String {
         if let title, !title.isEmpty { return title }
@@ -89,17 +99,17 @@ final class Studio: ObservableObject {
     @Published var composing = false {
         didSet { if composing && isOptimizing { cancelOptimization() } }
     }
-    @Published private var polished: PromptDraft?
+    @Published private var polished: (source: PromptSource, result: PromptDraft)?
     @Published private var viewingStory = false
     @Published private var optimization: Process?
     var isOptimizing: Bool { optimization != nil }
     var hasPrompt: Bool { polished?.source == promptSource }
     var editingPrompt: Bool { hasPrompt && !viewingStory }
     var editorText: String {
-        get { editingPrompt ? (polished?.text ?? "") : story }
+        get { editingPrompt ? (polished?.result.prompt ?? "") : story }
         set {
             if isOptimizing { cancelOptimization() }
-            if editingPrompt { polished?.text = newValue } else { story = newValue }
+            if editingPrompt { polished?.result.prompt = newValue } else { story = newValue }
         }
     }
     private var promptSource: PromptSource { PromptSource(story: story, style: style, aspect: aspect, seconds: seconds) }
@@ -107,7 +117,20 @@ final class Studio: ObservableObject {
 
     @Published var style = "wong_kar_wai"
     @Published var aspect = "16:9"
-    @Published var seconds = 10
+    @Published var seconds = PromptSource.automatic
+    var automaticDuration: Bool { seconds == PromptSource.automatic }
+    var outputSeconds: Int? { automaticDuration ? (hasPrompt ? polished?.result.seconds : nil) : seconds }
+    var durationLabel: String {
+        guard let outputSeconds else { return "自动" }
+        return (automaticDuration ? "自动 · " : "") + "\(outputSeconds) 秒"
+    }
+    var durationHelp: String {
+        let hint = automaticDuration ? "根据剧情、动作和对白自动选择时长" : "手动指定视频时长"
+        guard hasPrompt, let result = polished?.result else { return hint }
+        return [automaticDuration && !result.reason.isEmpty ? result.reason : hint,
+                stageSummary("优化提示词", elapsed: result.elapsed, usage: result.usage)]
+            .compactMap { $0 }.joined(separator: "\n")
+    }
     @Published var page: Page = .preview { didSet { if page != .preview { player.pause() } } }
     @Published var message: String?
     @Published var movie: URL?
@@ -279,7 +302,7 @@ final class Studio: ObservableObject {
                     story = text
                     style = current.style ?? style
                     aspect = current.aspect ?? aspect
-                    seconds = Int(current.seconds)
+                    seconds = current.durationMode == "auto" ? PromptSource.automatic : Int(current.seconds)
                 }
                 fillOnSelect = false
                 isStarting = false
@@ -323,6 +346,9 @@ final class Studio: ObservableObject {
 
     func create() {
         cancelOptimization()
+        fillOnSelect = false
+        durationChoice = nil
+        seconds = PromptSource.automatic
         composing = false
         polished = nil
         viewingStory = false
@@ -342,8 +368,11 @@ final class Studio: ObservableObject {
             story = text
             style = film.style ?? style
             aspect = film.aspect ?? aspect
-            seconds = Int(film.seconds)
-            polished = film.optimizedPrompt.map { PromptDraft(source: promptSource, text: $0) }
+            seconds = film.durationMode == "auto" ? PromptSource.automatic : Int(film.seconds)
+            polished = film.optimizedPrompt.map {
+                (promptSource, PromptDraft(prompt: $0, seconds: Int(film.seconds), reason: film.durationReason ?? "",
+                                           usage: film.optimizationUsage, elapsed: film.optimizationElapsed))
+            }
             viewingStory = false
         }
         draft = true
@@ -352,11 +381,11 @@ final class Studio: ObservableObject {
 
     func submit(confirmed: Bool = false) {
         guard draft, canSubmit else { return }
-        if editingPrompt, let prompt = polished?.text {
-            generate(prompt)
+        if editingPrompt, let result = polished?.result {
+            generate(result)
             return
         }
-        if !confirmed, let suggested = DurationChoice.detect(in: story),
+        if !automaticDuration, !confirmed, let suggested = DurationChoice.detect(in: story),
            suggested != seconds, configuration?.lengths.contains(suggested) == true {
             durationChoice = DurationChoice(suggested: suggested)
             return
@@ -368,7 +397,7 @@ final class Studio: ObservableObject {
             let output = Pipe()
             let bytes = try JSONEncoder().encode(source)
             process.executableURL = worker.executableURL
-            process.arguments = ["-B", resources.appendingPathComponent("scripts/desktop.py").path, "--optimize"]
+            process.arguments = ["-B", resources.appendingPathComponent("scripts/desktop.py").path, "--polish"]
             process.environment = worker.environment
             _ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
             process.standardInput = input
@@ -376,28 +405,31 @@ final class Studio: ObservableObject {
             try process.run()
             optimization = process
             Task {
-                let response = await Task.detached {
+                let response = await Task.detached { () -> PromptDraft? in
                     do {
                         try input.fileHandleForWriting.write(contentsOf: bytes)
                         try input.fileHandleForWriting.close()
                         let data = output.fileHandleForReading.readDataToEndOfFile()
                         process.waitUntilExit()
-                        guard process.terminationStatus == 0 else { return "" }
-                        return String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard process.terminationStatus == 0 else { return nil }
+                        return try JSONDecoder().decode(PromptDraft.self, from: data)
                     } catch {
                         try? input.fileHandleForWriting.close()
                         if process.isRunning { process.terminate() }
-                        return ""
+                        return nil
                     }
                 }.value
                 guard optimization === process else { return }
                 optimization = nil
                 guard draft, source == promptSource else { return }
-                guard !response.isEmpty, response.unicodeScalars.count <= 32000 else {
+                guard let response, configuration?.lengths.contains(response.seconds) == true,
+                      response.seconds > 0, automaticDuration || response.seconds == seconds,
+                      !response.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                      response.prompt.unicodeScalars.count <= 32000 else {
                     message = "提示词优化未完成，原文已保留。请检查 Codex 登录后重试。"
                     return
                 }
-                polished = PromptDraft(source: source, text: response)
+                polished = (source, response)
                 viewingStory = false
             }
         } catch {
@@ -410,16 +442,20 @@ final class Studio: ObservableObject {
         optimization = nil
     }
 
-    private func generate(_ prompt: String) {
+    private func generate(_ result: PromptDraft) {
         startingRevision = false
         isStarting = true
         draft = false
         page = .preview
         fillOnSelect = false
         player.pause()
-        let brief: [String: Any] = [
-            "story": story, "style": style, "aspect": aspect, "seconds": seconds, "optimizedPrompt": prompt,
+        var brief: [String: Any] = [
+            "story": story, "style": style, "aspect": aspect,
+            "seconds": result.seconds, "optimizedPrompt": result.prompt,
+            "durationMode": automaticDuration ? "auto" : "manual", "durationReason": result.reason,
         ]
+        brief["optimizationElapsed"] = result.elapsed
+        brief["optimizationUsage"] = result.usage
         send(["action": "produce", "brief": brief])
     }
 

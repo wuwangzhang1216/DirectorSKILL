@@ -14,18 +14,33 @@ from hashlib import sha256
 from pathlib import Path
 
 import director
+from meter import usage
 
 ROOT = Path(__file__).resolve().parents[1]
-STYLES = {p.stem[3:]: p for p in sorted((ROOT / "references/director_styles").glob("[0-9][0-9]_*.md"))}
+STYLES = {
+    p.stem[3:]: p
+    for p in sorted((ROOT / "references/director_styles").glob("[0-9][0-9]_*.md"))
+}
 SIZES = {"16:9": [1280, 720], "9:16": [720, 1280], "1:1": [960, 960]}
+CINEMA_SIZES = {"16:9": [3840, 2160], "9:16": [2160, 3840], "1:1": [2880, 2880]}
 LENGTHS = [6, 10, 15, 30, 60, 90, 120]
-MEDIA = {"board.jpg", "preview.mp4", "final.mp4", "director.md", "final.json", "final.jpg"}
+MEDIA = {
+    "board.jpg",
+    "preview.mp4",
+    "final.mp4",
+    "director.md",
+    "final.json",
+    "final.jpg",
+}
 DIRECT_MEDIA = MEDIA - {"board.jpg", "preview.mp4"}
 
 
 def local_options(*extra):
     disabled = ("apps", "browser_use", "image_generation", "multi_agent", *extra)
-    return [arg for name in disabled for arg in ("--disable", name)] + ["-c", 'web_search="disabled"']
+    return [arg for name in disabled for arg in ("--disable", name)] + [
+        "-c",
+        'web_search="disabled"',
+    ]
 
 
 def styles():
@@ -39,10 +54,20 @@ def styles():
 
 
 def video_prompt(value):
-    if not isinstance(value, str) or not 1 <= len(value.strip()) <= 32000 or "\0" in value:
+    if (
+        not isinstance(value, str)
+        or not 1 <= len(value.strip()) <= 32000
+        or "\0" in value
+    ):
         raise ValueError("请输入 1 到 32000 字的视频提示词")
     value.encode("utf-8")
     return value.strip()
+
+
+def elapsed(value):
+    if type(value) not in (int, float) or not 0 <= value < 2**63:
+        raise ValueError("计时数据无效")
+    return value
 
 
 def brief(body):
@@ -64,6 +89,23 @@ def brief(body):
     spec = dict(story=story.strip(), style=style, aspect=aspect, seconds=seconds)
     if "optimizedPrompt" in body:
         spec["optimizedPrompt"] = video_prompt(body["optimizedPrompt"])
+    if "quality" in body:
+        if body["quality"] != "cinema4k" or "optimizedPrompt" not in spec:
+            raise ValueError("请检查制作规格和提示词")
+        spec["quality"] = body["quality"]
+    if "durationMode" in body:
+        if body["durationMode"] not in ("auto", "manual"):
+            raise ValueError("请选择自动或手动时长")
+        spec["durationMode"] = body["durationMode"]
+    if "durationReason" in body:
+        reason = body["durationReason"]
+        if not isinstance(reason, str) or len(reason) > 300 or "\0" in reason:
+            raise ValueError("时长说明无效")
+        spec["durationReason"] = reason.strip()
+    if "optimizationUsage" in body:
+        spec["optimizationUsage"] = usage(body["optimizationUsage"])
+    if "optimizationElapsed" in body:
+        spec["optimizationElapsed"] = elapsed(body["optimizationElapsed"])
     return spec
 
 
@@ -174,7 +216,10 @@ def validate_revision(parent, project, sid):
     current = load_json(project, "out/final.json")["shots"]
     for a, b, first, last in zip(old, new, previous, current, strict=True):
         if a["id"] == sid:
-            if any(a.get(k) != b.get(k) for k in ("frames", "seconds", "entry", "exit", "offset")):
+            if any(
+                a.get(k) != b.get(k)
+                for k in ("frames", "seconds", "entry", "exit", "offset")
+            ):
                 raise ValueError("修改改变了镜头边界，请在全片范围中调整。")
         elif a != b or not last["reused"] or first["key"] != last["key"]:
             raise ValueError(f"镜头 {a['id']} 未保持原样，原版已保留。")
@@ -225,6 +270,10 @@ def timeline(root, filename="director.json"):
 def completed(project, spec):
     # Only the app's validated request can select direct rendering, never the generated plan.
     direct = "optimizedPrompt" in spec
+    cinema = spec.get("quality") == "cinema4k"
+    if cinema and not direct:
+        return False
+    sizes = CINEMA_SIZES if cinema else SIZES
     required = DIRECT_MEDIA if direct else MEDIA
     for name in required:
         path = local_file(project, "out/" + name)
@@ -237,27 +286,58 @@ def completed(project, spec):
         timeline_file
         and report["film_hash"] == sha256(timeline_file.read_bytes()).hexdigest()
         and director.compile_plan(load_json(project, "director.json"))
-        == {k: v for k, v in load_json(project, "film.json").items() if k != "_generated_from_director"}
-        and info["size"] == report["size"] == SIZES[spec["aspect"]]
+        == {
+            k: v
+            for k, v in load_json(project, "film.json").items()
+            if k != "_generated_from_director"
+        }
+        and info["size"] == report["size"] == sizes[spec["aspect"]]
         and report["seconds"] == info["seconds"] == spec["seconds"]
         and info["fps"] == report["fps"] == 24
         and report["frames"] == info["seconds"] * 24
         and [r["id"] for r in report["shots"]] == [r["id"] for r in info["shots"]]
-        and (not direct or verify_direct_render(project, report))
+        and (not direct or verify_direct_render(project, report, cinema))
     )
 
 
-def verify_direct_render(project, report):
+def verify_direct_render(project, report, cinema=False):
     """Check the actual movie and retained shot cache without executing generated project code."""
     from studio import matches
 
-    for row in report["shots"]:
+    shots = load_json(project, "film.json")["shots"]
+    for row, shot in zip(report["shots"], shots, strict=True):
         key = row["key"]
         if not isinstance(key, str) or not re.fullmatch("[0-9a-f]{20}", key):
             return False
         clip = local_file(project, f".shots/{key}.mp4")
         if not clip or not clip.stat().st_size:
             return False
+        if cinema:
+            streams = movie_streams(clip)
+            if not streams or not matches(
+                streams[0], *report["size"], shot["frames"], report["fps"]
+            ):
+                return False
+    streams = movie_streams(project / "out/final.mp4")
+    video = next((s for s in streams if s["codec_type"] == "video"), None)
+    if not video or video.get("pix_fmt") != "yuv420p":
+        return False
+    if cinema:
+        audio = next((s for s in streams if s["codec_type"] == "audio"), None)
+        if not (
+            report.get("audio") is True
+            and video.get("r_frame_rate") == "24/1"
+            and audio
+            and audio.get("codec_name") == "aac"
+            and audio.get("channels") == 2
+            and audio.get("sample_rate") == "48000"
+            and abs(float(audio["duration"]) - report["seconds"]) <= 0.05
+        ):
+            return False
+    return matches(video, *report["size"], report["frames"], report["fps"])
+
+
+def movie_streams(path):
     probe = subprocess.run(
         [
             "ffprobe",
@@ -267,24 +347,61 @@ def verify_direct_render(project, report):
             "file",
             "-f",
             "mov",
-            "-select_streams",
-            "v:0",
             "-show_streams",
             "-of",
             "json",
-            str(project / "out/final.mp4"),
+            str(path),
         ],
         capture_output=True,
         timeout=15,
     )
-    if probe.returncode:
-        return False
-    streams = json.loads(probe.stdout)["streams"]
-    return bool(
-        streams
-        and streams[0]["pix_fmt"] == "yuv420p"
-        and matches(streams[0], *report["size"], report["frames"], report["fps"])
-    )
+    return [] if probe.returncode else json.loads(probe.stdout)["streams"]
+
+
+def live_progress(project, seconds):
+    """Only report render counts produced by the active worker for this film."""
+    try:
+        data = load_json(project, "render-progress.json")
+        frames, total = data["frames"], data["total"]
+        if (
+            type(frames) is int
+            and type(total) is int
+            and total == seconds * 24
+            and 0 <= frames <= total
+        ):
+            return dict(
+                productionStage="checking" if frames == total else "rendering",
+                renderedFrames=frames,
+                totalFrames=total,
+            )
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    try:
+        stage = load_json(project, "cinema-metrics.json").get("stage")
+        if stage in ("reviewing", "repairing", "rendering"):
+            return dict(productionStage=stage)
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    return {}
+
+
+def cinema_metrics(project):
+    # Never merge arbitrary fields (such as state, id, or quality) from an editable project.
+    result = {}
+    if local_file(project, "cinema-metrics.json"):
+        data = load_json(project, "cinema-metrics.json")
+        if not isinstance(data, dict):
+            raise ValueError("无法读取制作统计")
+        if data.get("productionUsage") is not None:
+            result["productionUsage"] = usage(data["productionUsage"])
+        for name in ("authorElapsed", "renderElapsed"):
+            if data.get(name) is not None:
+                result[name] = elapsed(data[name])
+        if data.get("error"):
+            if not isinstance(data["error"], str):
+                raise ValueError("无法读取制作错误")
+            result["error"] = data["error"][:500]
+    return result
 
 
 class Productions:
@@ -297,7 +414,9 @@ class Productions:
         self.stop = threading.Event()
 
     def save(self, item):
-        director.write(self.root / (item["id"] + ".json"), json.dumps(item, ensure_ascii=False))
+        director.write(
+            self.root / (item["id"] + ".json"), json.dumps(item, ensure_ascii=False)
+        )
 
     def list(self):
         result = []
@@ -319,6 +438,8 @@ class Productions:
         if item["state"] == "running" and self.active != uid:
             item["state"] = "interrupted"
         project = self.root / uid
+        if item["state"] == "running" and item.get("quality") == "cinema4k":
+            item.update(live_progress(project, item["seconds"]))
         item["media"] = sorted(k for k in MEDIA if local_file(project, "out/" + k))
         try:
             item.update(timeline(project))
@@ -327,7 +448,11 @@ class Productions:
         return item
 
     def start(self, spec, discussion=""):
-        return self.launch(dict(brief(spec), discussion=discussion))
+        job = brief(spec)
+        # Revisions bypass start() and keep the parent's original format and cache.
+        if "optimizedPrompt" in job:
+            job["quality"] = "cinema4k"
+        return self.launch(dict(job, discussion=discussion))
 
     def modify(self, uid, change, target=None, discussion=""):
         parent = self.detail(uid)
@@ -345,6 +470,7 @@ class Productions:
         return self.launch(spec)
 
     def launch(self, spec):
+        started = time.monotonic()
         with self.lock:
             if self.active:
                 raise ValueError("已有作品正在制作")
@@ -354,14 +480,30 @@ class Productions:
             project = self.root / uid
             if spec.get("parent"):
                 source = self.root / spec["parent"]
-                if source.is_symlink() or any(p.is_symlink() for p in source.rglob("*")):
+                if source.is_symlink() or any(
+                    p.is_symlink() for p in source.rglob("*")
+                ):
                     raise ValueError("工程含外部链接，无法安全复制")
                 shutil.copytree(
-                    source, project, ignore=shutil.ignore_patterns("out", "__pycache__", ".git", "*.bak")
+                    source,
+                    project,
+                    ignore=shutil.ignore_patterns(
+                        "out",
+                        "__pycache__",
+                        ".git",
+                        "*.bak",
+                        "cinema-metrics.json",
+                        "render-progress.json",
+                    ),
                 )
             else:
                 subprocess.run(
-                    [sys.executable, str(ROOT / "scripts/studio.py"), "init", str(project)],
+                    [
+                        sys.executable,
+                        str(ROOT / "scripts/studio.py"),
+                        "init",
+                        str(project),
+                    ],
                     check=True,
                     stdout=subprocess.DEVNULL,
                 )
@@ -369,7 +511,9 @@ class Productions:
             self.save(item)
             self.stop.clear()
             self.active = uid
-            threading.Thread(target=self.run, args=(item, project), daemon=False).start()
+            threading.Thread(
+                target=self.run, args=(item, project, started), daemon=False
+            ).start()
             return uid
 
     def cancel(self, uid):
@@ -391,67 +535,107 @@ class Productions:
             try:
                 proc.wait(timeout=4)
             except subprocess.TimeoutExpired:
-                if os.name == "posix":
-                    os.killpg(proc.pid, signal.SIGKILL)
-                else:
+                if os.name != "posix":
                     proc.kill()
+            # The leader can exit before a renderer or encoder that ignores SIGTERM.
+            if os.name == "posix":
+                os.killpg(proc.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
 
-    def run(self, item, project):
-        args = [
-            "codex",
-            "exec",
-            "--ignore-user-config",
-            "--ephemeral",
-            "--skip-git-repo-check",
-            "--sandbox",
-            "workspace-write",
-            *(local_options() if "optimizedPrompt" in item else []),
-            "--color",
-            "never",
-            "-",
-        ]
-        item["state"] = "failed"
+    def run(self, item, project, started):
+        cinema = item.get("quality") == "cinema4k"
+        if cinema:
+            # Run only the bundled orchestrator outside Codex, never a copied project script.
+            args = [
+                sys.executable,
+                "-I",
+                "-B",
+                str(ROOT / "scripts/cinema.py"),
+                str(project),
+            ]
+        else:
+            args = [
+                "codex",
+                "exec",
+                "--ignore-user-config",
+                "--ephemeral",
+                "--skip-git-repo-check",
+                "--sandbox",
+                "workspace-write",
+                *(local_options() if "optimizedPrompt" in item else []),
+                "--color",
+                "never",
+                "-",
+            ]
+        minutes = 90 if cinema else 30
         try:
+            payload = (
+                json.dumps(item, ensure_ascii=False, allow_nan=False) + "\n"
+                if cinema
+                else prompt(item)
+            )
+            item["state"] = "failed"
             with (self.root / (project.name + ".log")).open("xb") as log:
                 with self.lock:
                     if self.stop.is_set():
                         return
                     proc = self.process = subprocess.Popen(
                         args,
-                        cwd=project,
+                        cwd=ROOT if cinema else project,
                         stdin=subprocess.PIPE,
                         stdout=log,
                         stderr=log,
                         start_new_session=True,
                     )
                 try:
-                    proc.communicate(prompt(item).encode(), timeout=1800)
+                    proc.communicate(payload.encode(), timeout=minutes * 60)
                 except subprocess.TimeoutExpired:
                     self.terminate(proc)
                     proc.wait(timeout=10)
-                    item["error"] = "制作超过 30 分钟，已停止"
+                    item["error"] = f"制作超过 {minutes} 分钟，已停止"
                     return
-            if not self.stop.is_set() and proc.returncode == 0 and completed(project, item):
+            if cinema and not self.stop.is_set():
+                item.update(cinema_metrics(project))
+                if item.get("error"):
+                    return
+            if (
+                not self.stop.is_set()
+                and proc.returncode == 0
+                and completed(project, item)
+            ):
                 plan = load_json(project, "director.json")
                 if item.get("target"):
-                    validate_revision(self.root / item["parent"], project, item["target"])
+                    validate_revision(
+                        self.root / item["parent"], project, item["target"]
+                    )
                 elif len(plan["shots"]) > 1 and not plan.get("sequence"):
                     raise ValueError("缺少连续分镜的衔接信息")
                 elif len(plan["shots"]) == 1 and not plan.get("single_take"):
                     raise ValueError("单镜头工程缺少连续拍摄标记。")
                 item["state"] = "ready"
                 item["title"] = timeline(project)["title"]
-        except (ValueError, TypeError, KeyError, OSError, subprocess.SubprocessError) as exc:
+        except (
+            ValueError,
+            TypeError,
+            AttributeError,
+            KeyError,
+            OSError,
+            subprocess.SubprocessError,
+        ) as exc:
+            item["state"] = "failed"
             item["error"] = f"制作未完成，请检查项目日志。{exc}"
         finally:
+            if cinema:
+                item["productionElapsed"] = time.monotonic() - started
             with self.lock:
                 if self.stop.is_set():
                     item.pop("error", None)
                     item["state"] = "cancelled"
                 if item["state"] == "failed" and not item.get("error"):
-                    item["error"] = "未完成导出。请检查 Codex 登录、渲染环境和项目日志。"
+                    item["error"] = (
+                        "未完成导出。请检查 Codex 登录、渲染环境和项目日志。"
+                    )
                 try:
                     self.save(item)
                 finally:

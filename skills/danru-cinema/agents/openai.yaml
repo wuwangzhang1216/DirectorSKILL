@@ -1,0 +1,4 @@
+interface:
+  display_name: "Danru Cinema"
+  short_description: "Direct and render original 4K films on a Mac"
+  default_prompt: "Use $danru-cinema to produce an original 4K animated film from my story."

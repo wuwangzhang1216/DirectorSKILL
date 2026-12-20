@@ -14,13 +14,21 @@ A Codex / Claude Code skill that turns a script, a paragraph of prose, or a sing
 
 ## Danru for Mac
 
-[Danru.app](macOS) (淡入 in Chinese) is a native SwiftUI and AVKit app. Enter your idea, choose a director and click **优化提示词** (Optimize prompt). Codex uses a short selection of the director’s visual techniques to rewrite the text. Edit the result in place or use **原文** to compare it with your input. Click **生成视频** (Generate video) to render the edited prompt. ⌘Return runs the current step.
+[Danru (淡入)](macOS) is a native SwiftUI and AVKit app. Choose a director, enter your story and click **优化提示词** (Optimize prompt). With **自动** (Auto) on by default, Codex picks 6, 10, 15, 30, 60, 90 or 120 seconds. It prioritizes an explicit runtime in the script, then weighs action, dialogue and pacing. Hover over the duration to see why. You can also choose a fixed length before optimizing.
 
-New projects default to a continuous take. The local animation engine renders the movie directly, skipping storyboard images and draft video. Open the prompt from the toolbar or press ⌘S to export the movie. Use the field below the player to request a change, or **讨论** to refine it with Codex. Each revision copies the project and reuses unchanged clips. **作品库** keeps earlier versions and older storyboard projects accessible.
+Edit the prompt or compare it with **原文** (Original). Click **生成视频** (Generate video) to start production. ⌘Return runs the current step. New films automatically use the bundled [Danru Cinema skill](skills/danru-cinema/SKILL.md). Codex writes the shot plan and visual effects in a separate workspace. Metal renders test frames locally for a Codex review before the full render. The review uses your signed-in account and sends a sheet of those frames to Codex. The output is an H.264 MP4 at 24 fps with 48 kHz stereo AAC audio. Landscape and portrait use 4K UHD (3840 × 2160 or 2160 × 3840). Square uses 2880 × 2880.
+
+Danru creates original procedural animation with music, ambience and sound effects. It supports captions but does not synthesize dialogue or edit live footage. The output dimensions are fixed. Visual detail varies by scene, and render time depends on scene complexity and GPU performance. Danru checks the finished movie and shot cache before marking a film ready.
+
+### Review, revisions and usage
+
+Press ⌘S to export. Request changes below the player or use **讨论** (Discuss) to refine them with Codex first. Each revision saves a new version and reuses unchanged clips. Earlier 720p and storyboard projects retain their original format when revised. To produce a new 4K version, choose **用这段剧情再创作** (Create again from this story).
+
+Hover over the film title to see elapsed time and tokens for prompt optimization and production separately. The displayed count is `input_tokens − cached_input_tokens + output_tokens`. Production tokens include visual review and retries for source corrections. Production time includes local rendering and verification. Local rendering adds no tokens. A missing count means usage was unavailable. Revisions show the original optimization separately from the current edit. Discussion also uses your Codex account. Preview and export need no new generation.
 
 ### Build the Mac application
 
-Use macOS 14 or later with Xcode command line tools, Python 3.10+, FFmpeg with ffprobe, libx264 and AAC. For new films and discussion, sign in to a Codex CLI supporting `exec --ignore-user-config --ephemeral --sandbox workspace-write`. Run in the repository root.
+Use macOS 14 or later on a Mac with Metal, Xcode Command Line Tools, Python 3.10+, FFmpeg with ffprobe, libx264 and AAC, and a signed-in Codex CLI supporting `exec --ignore-user-config --ephemeral --sandbox workspace-write`, `--json` and `--output-schema`. Run these commands from the repository root.
 
 ```bash
 python3 -m venv .venv
@@ -31,11 +39,9 @@ macOS/build.sh
 open .build/Danru.app
 ```
 
-Keep the Python environment in place. The build embeds the skill files, renderer and [sample movie](assets/pond.mp4), and records the local Python executable. Rebuild after updating the skill. This is a locally signed development app. It reads and writes projects under `~/Movies/DirectorSKILL`. Keep project logs private. They can contain briefs and command output.
+The locally signed app bundles the skill and Metal helper and records the Python executable. Keep the virtual environment in place and rebuild after updates. Only one production runs at a time. The timeout is 90 minutes for Danru Cinema and 30 minutes for legacy jobs. Keep projects and logs under `~/Movies/DirectorSKILL` private. They can contain scripts, prompts and command output.
 
-Prompt optimization, discussion and production use the signed-in account. Rendering is local. The private child process uses standard input and output. The code animation route uses a workspace-write sandbox for production, with a single active render job and a 30-minute timeout. Use trusted briefs and review scene code before running it manually. Preview and export do not require a new generation.
-
-**Inside an agent**, ask “Use cinematic-director to make a six-second, 16:9 original animated MP4. A tiny ship reaches a silent gate on a salt lake. Use the Villeneuve lens and give me the editable project.” For a plan alone, say so. To render without Codex, run `python3 scripts/studio.py init pond --example koi`, then `python3 pond/studio.py final --jobs 2`. See [the editable shot format and revision workflow](references/local-production.md) and the [upstream license](scripts/LICENSE.animate-shots).
+See the [worker protocol](skills/danru-cinema/references/bridge.md), [editable shot format](references/local-production.md) and [upstream license](scripts/LICENSE.animate-shots).
 
 ## Why this exists
 
@@ -319,13 +325,21 @@ The MIT grant covers the skill files. The usage rule above is not a licence cond
 
 ## 淡入（Danru）Mac 版
 
-在 [淡入](macOS) 输入创意，选择导演，点 **优化提示词**。Codex 只根据所选导演的构图、运镜、光色和节奏来润色文字。可以直接改，也可以点 **原文** 对照。确认后点 **生成视频**，使用当前提示词制作。⌘Return 执行当前步骤。
+[淡入](macOS) 是用 SwiftUI 和 AVKit 构建的原生 Mac 应用。选导演、输入剧情，点 **优化提示词**。时长默认选 **自动**。Codex 优先参考剧本明确指定的成片时长，再根据动作、对白和叙事节奏，从 6、10、15、30、60、90、120 秒中选一档。将指针停在时长上可查看选择依据。也可以在优化前手动指定时长。
 
-新作品默认连续拍摄，直接在本机渲染动画，跳过分镜图和小样。工具栏可以查看提示词，按 ⌘S 导出视频。成片下方可直接输入修改要求，也可以先点 **讨论**，确定后点 **按方案修改**。每次修改沿用原工程和未变动的镜头缓存，另存为新版。**作品库** 保留历史版本和旧工程的剧本、分镜。
+可直接编辑提示词，或点 **原文** 对照。点 **生成视频** 开始制作，⌘Return 执行当前步骤。新作品默认调用内置的 [Danru Cinema 技能](skills/danru-cinema/SKILL.md)。Codex 在独立工作区编排镜头、编写画面代码，Mac 用 Metal 在本机渲染测试帧，把样帧拼图发给已登录的 Codex 做一次画面复核，再渲染全片。成片为 24 帧／秒的 H.264 MP4，配 48 kHz 双声道 AAC 音轨。横竖屏采用 4K UHD（3840 × 2160 或 2160 × 3840），方形为 2880 × 2880。
+
+淡入生成原创程序动画，配有音乐、环境声和拟音。支持字幕，暂不合成对白，也不剪辑实拍素材。输出分辨率固定，画面细节取决于场景设计。渲染耗时受场景复杂度和 GPU 性能影响。成片和镜头缓存通过校验后，作品才会标记为完成。
+
+### 回看、修改与用量
+
+按 ⌘S 导出视频。在播放器下方输入修改要求，或先点 **讨论** 与 Codex 商定方案。每次修改会另存新版，复用未变化的镜头。旧版 720p 和分镜工程修改时沿用原规格。如需重新制作 4K 版本，选择 **用这段剧情再创作**。
+
+将指针停在片名上，可分别查看优化提示词和生成视频的耗时与 Token 数。显示值为 `输入 − 缓存输入 + 输出`。生成阶段计入 Codex 复核与自动修正时的用量，耗时包含本机渲染和成片校验。本机渲染不消耗 Token。未取得完整统计时不显示用量。修改版会把原提示词优化和本次修改分开列出。讨论也使用当前 Codex 账户额度。回看、导出无需再次生成。
 
 ### 构建 Mac 应用
 
-需要 macOS 14 或更高版本、Xcode 命令行工具、Python 3.10+ 和带 ffprobe、libx264、AAC 的 FFmpeg。创作和讨论需要已登录的 Codex CLI，支持 `exec --ignore-user-config --ephemeral --sandbox workspace-write`。在仓库根目录运行以下命令。
+需要支持 Metal 的 Mac、macOS 14 或更高版本、Xcode 命令行工具、Python 3.10+、带 ffprobe、libx264 和 AAC 的 FFmpeg，以及已登录的 Codex CLI。CLI 需支持 `exec --ignore-user-config --ephemeral --sandbox workspace-write`、`--json` 和 `--output-schema`。在仓库根目录运行以下命令。
 
 ```bash
 python3 -m venv .venv
@@ -336,11 +350,9 @@ macOS/build.sh
 open .build/Danru.app
 ```
 
-应用打包了技能、渲染器和[锦鲤示例](assets/pond.mp4)，采用本机临时签名。保留构建时的 Python 环境，更新技能后重新构建。工程在 `~/Movies/DirectorSKILL`，日志可能包含剧情与命令输出，请妥善保管。
+构建时会打包技能和 Metal 渲染工具，记录本机 Python 路径，并对应用进行本地签名。请保留虚拟环境，更新后重新构建。一次只能制作一部影片，Danru Cinema 任务限时 90 分钟，旧版任务限时 30 分钟。工程和日志存放在 `~/Movies/DirectorSKILL`，可能包含剧情、提示词和命令输出，请妥善保管。
 
-优化提示词、讨论和生成视频会使用当前 Codex 账户额度。应用通过本机子进程调用 Codex，在工程写入沙箱中编写和执行场景代码，本机渲染。单次制作限时 30 分钟。请使用可信剧情，手动运行工程前检查场景代码。回看和导出已有影片不会触发创作。
-
-**直接在助手中使用**。例如「用 cinematic-director，维伦纽瓦风格。盐湖黄昏，一叶小帆穿过从水下升起的黑环。直接生成 6 秒横屏原创动画 MP4，保留工程。」只要方案也可以明确说只写剧本或分镜。离线体验可先运行 `python3 scripts/studio.py init pond --example koi`，再运行 `python3 pond/studio.py final --jobs 2`。[可编辑分镜与改稿流程](references/local-production.md) · [上游许可](scripts/LICENSE.animate-shots)
+参见[本机调用协议](skills/danru-cinema/references/bridge.md)、[可编辑分镜与改稿流程](references/local-production.md)及[上游许可](scripts/LICENSE.animate-shots)。
 
 ## 为什么需要它
 

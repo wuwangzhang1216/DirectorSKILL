@@ -1,0 +1,7 @@
+# Danru host on macOS
+
+This skill ships with DirectorSKILL. Run the commands from the checkout root (two levels above this skill), or the installed Danru.app/Contents/Resources/DirectorSKILL directory. Run from the Mac app or use the corresponding checkout with the Python dependencies, Metal, FFmpeg and Codex CLI available. The app's build includes a native GPU helper. The checkout compiles it locally with xcrun when needed.
+
+1. Feed a JSON object with story, style, aspect and seconds to the standard input of python3 -B scripts/desktop.py --polish. A value of 0 requests automatic timing. Inspect the returned seconds, reason and editable prompt.
+2. Start python3 -B -u scripts/desktop.py with a writable film library path as its argument. Keep the pipe open. Send one line of JSON with action "produce" and brief containing the original fields, the resolved numeric seconds and optimizedPrompt. This uses the signed-in Codex account for source creation, visual review of locally rendered sample frames and corrections. The Mac renders the final video locally. Poll action "select" with the returned film id. Use action "stop" and that id to cancel.
+3. On ready, use the project's out/final.mp4 and preserve cut.json, the shot sources and cache. Unsupported devices or invalid footage should surface an error. A trusted host must process generated source as data and keep the authoring sandbox separate from the renderer.

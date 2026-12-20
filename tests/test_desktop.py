@@ -16,11 +16,13 @@ from unittest.mock import patch
 ROOT = Path(os.environ.get("DIRECTOR_TEST_ROOT", Path(__file__).resolve().parents[1]))
 SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from desktop import dispatch, optimize
+from desktop import dispatch, optimize, polish
 from production import STYLES, Productions, brief, completed, prompt, validate_revision
 
 SPEC = dict(story="一封未寄出的信", style="wong_kar_wai", aspect="16:9", seconds=6)
 DIRECT = dict(SPEC, optimizedPrompt="从窗框外缓慢推近，雨滴沿玻璃滑落，一只手收回蓝色信封。")
+USAGE = dict(input_tokens=1080, cached_input_tokens=900, output_tokens=90, reasoning_output_tokens=20)
+EVENT = json.dumps(dict(type="turn.completed", usage=USAGE))
 
 
 class SnapshotTests(unittest.TestCase):
@@ -140,6 +142,71 @@ exit 1
         self.assertNotIn("SKILL.md", task)
         self.assertNotIn("Worked example", task)
 
+    def test_polish_auto_and_manual_use_one_measured_read_only_turn(self):
+        self.fake.write_text(
+            """#!/bin/sh
+set -eu
+echo called >> "$0.calls"
+printf '%s\\n' "$@" > "$0.args"
+cat > "$0.task"
+while [ "$#" -gt 1 ]; do
+    case "$1" in
+        --output-schema) cp "$2" "$0.schema" ;;
+        --output-last-message) echo "$ANSWER" > "$2" ;;
+    esac
+    shift
+done
+echo '{"type":"thread.started"}'
+echo "$EVENT"
+"""
+        )
+        lengths = self.send("load")["config"]["lengths"]
+        for selected, resolved in ((0, 15), (30, 30)):
+            with self.subTest(seconds=selected):
+                answer = dict(seconds=resolved, reason="留出停顿。", prompt=DIRECT["optimizedPrompt"])
+                run = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPTS / "desktop.py"), "--polish"],
+                    env=dict(self.env, ANSWER=json.dumps(answer, ensure_ascii=False), EVENT=EVENT),
+                    input=json.dumps(dict(SPEC, seconds=selected)),
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                )
+                self.assertEqual(run.returncode, 0, run.stderr)
+                result = json.loads(run.stdout)
+                self.assertGreaterEqual(result.pop("elapsed"), 0)
+                self.assertEqual(result, dict(answer, usage=USAGE))
+                schema = json.loads(self.fake.with_suffix(".schema").read_text())
+                self.assertEqual(schema["properties"]["seconds"]["enum"], [selected] if selected else lengths)
+                args = self.fake.with_suffix(".args").read_text().splitlines()
+                for flag in ("--json", "read-only", "--ignore-user-config", "shell_tool"):
+                    self.assertIn(flag, args)
+                task = self.fake.with_suffix(".task").read_text()
+                self.assertIn(SPEC["story"], task)
+                self.assertIn("摄影机贴得太近", task)
+                self.assertIn("4K", task)
+        self.assertEqual(self.fake.with_suffix(".calls").read_text().splitlines(), ["called", "called"])
+        self.assertEqual(self.send("load")["films"], [])
+
+    def test_polish_rejects_invalid_times_and_model_output(self):
+        with patch("desktop.ask_codex") as ask:
+            for value in (-1, False, 0.0, 13):
+                with self.subTest(seconds=value), self.assertRaises(ValueError):
+                    polish(dict(SPEC, seconds=value))
+            ask.assert_not_called()
+            for selected, fields in (
+                (0, dict(seconds=0)),
+                (0, dict(seconds=13)),
+                (0, dict(seconds=6.0)),
+                (6, dict(seconds=10)),
+                (6, dict(reason=" ")),
+                (6, dict(prompt=" ")),
+            ):
+                answer = dict(seconds=6, reason="指定片长", prompt="窗外下起雨。")
+                ask.return_value = json.dumps({**answer, **fields}), None
+                with self.subTest(selected=selected, fields=fields), self.assertRaises(ValueError):
+                    polish(dict(SPEC, seconds=selected))
+
     def test_all_directors_supply_distinct_visual_cues(self):
         with patch("desktop.ask_codex", return_value="已润色") as ask:
             for style in STYLES:
@@ -166,6 +233,7 @@ exit 1
     def test_direct_job_keeps_story_but_renders_only_the_edited_prompt(self):
         packet = self.send("produce", brief=DIRECT, discussion="过期方案")
         film = packet["film"]
+        self.assertEqual(film["quality"], "cinema4k")
         self.assertEqual(film["story"], SPEC["story"])
         self.assertEqual(film["optimizedPrompt"], DIRECT["optimizedPrompt"])
         self.assertEqual(packet["films"][0]["optimizedPrompt"], DIRECT["optimizedPrompt"])
@@ -180,6 +248,31 @@ exit 1
         self.send("stop", id=film["id"])
         self.assertEqual(self.finished(film["id"]), "cancelled")
 
+    def test_default_cinema_dispatch_keeps_measurements_even_if_authoring_fails(self):
+        # Exercise the real worker selection and prompt without requiring a GPU or an account.
+        self.fake.write_text(f"#!/bin/sh\ncat > \"$0.task\"\necho '{EVENT}'\nexit 1\n")
+        request = dict(
+            DIRECT,
+            durationMode="auto",
+            durationReason="一个连续动作。",
+            optimizationElapsed=3.5,
+            optimizationUsage=dict(USAGE, output_tokens=42),
+        )
+        uid = self.send("produce", brief=request, discussion="过期方案")["film"]["id"]
+        self.assertEqual(self.finished(uid), "failed")
+        film = self.send("select", id=uid)["film"]
+        self.assertEqual(film["quality"], "cinema4k")
+        for key, value in request.items():
+            self.assertEqual(film[key], value)
+        self.assertGreater(film["productionElapsed"], 0)
+        self.assertEqual(film["productionUsage"], USAGE)
+        task = self.fake.with_suffix(".task").read_text()
+        self.assertIn((ROOT / "skills/danru-cinema/SKILL.md").read_text().strip(), task)
+        self.assertIn(DIRECT["optimizedPrompt"], task)
+        self.assertIn("144 frames", task)
+        for text in (SPEC["story"], "过期方案", request["durationReason"]):
+            self.assertNotIn(text, task)
+
     def test_direct_revision_keeps_the_parent_prompt_and_cache(self):
         source = self.parent()
         metadata = source.with_suffix(".json")
@@ -187,6 +280,7 @@ exit 1
         metadata.write_text(json.dumps(dict(spec, optimizedPrompt=DIRECT["optimizedPrompt"])))
         change = "让光斑更小"
         film = self.send("modify", id=source.name, target="ink", change=change)["film"]
+        self.assertNotIn("quality", film)
         self.assertEqual(film["optimizedPrompt"], DIRECT["optimizedPrompt"])
         message = prompt(film)
         self.assertIn(change, message)
@@ -311,6 +405,7 @@ class DirectRenderTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue(completed(project, DIRECT))
+            self.assertFalse(completed(project, dict(DIRECT, quality="cinema4k")))
             self.assertFalse(completed(project, SPEC))
             self.assertFalse(completed(project, dict(DIRECT, seconds=10)))
             out = project / "out"
