@@ -113,10 +113,12 @@ private struct ChoicePanel: View {
                 Option(id: String($0), title: "\($0) 秒", selected: studio.seconds == $0)
             }
         case .scope:
-            return [Option(id: "", title: "全片", icon: "film", selected: studio.target == nil)]
-                + (studio.film?.shots ?? []).map {
-                    Option(id: $0.id, title: $0.id + "   " + $0.beat, selected: studio.target == $0.id)
-                }
+            var items = [Option(id: "", title: "全片", icon: "film", selected: studio.target == nil)]
+            for shot in studio.film?.shots ?? [] {
+                let title = "\(shot.id)   \(shot.beat)"
+                items.append(Option(id: shot.id, title: title, selected: studio.target == shot.id))
+            }
+            return items
         case .library:
             var items = studio.library.map { film in
                 let detail = film.state == "ready" ? (film.change ?? "") : film.status
