@@ -25,20 +25,6 @@ This skill replaces adjective soup with **directorial reasoning**:
 - **Failures get diagnosed, not re-rolled.** Nineteen coded failure modes, each with its mechanism, its ranked causes, and the cheapest fix that addresses it.
 - **Style is a lens**, not a costume. Choosing Kubrick means wide-angle one-point perspective pressing people into architecture — not "add a zoom."
 
-## What's new in 3.0
-
-v2 knew the craft. v3 scales the roster and speaks the open standard.
-
-| | v2.1 | v3.0 |
-|---|---|---|
-| Director lenses | 20 (4 Chinese) | 44 (16 Chinese, 28 international) |
-| Lens routing | enumerated in `SKILL.md` | `references/director-registry.yaml` — generated index, one level deep |
-| Deterministic checks | prose + CI lint | `scripts/` — registry builder + package validator, run in CI |
-| Frontmatter | name + description | + `compatibility`; description no longer lists directors, so it stays inside the 1024-char spec cap as the roster grows |
-| Hosts | Claude Code | any Agent Skills host — Claude Code, Codex, Cursor, Gemini CLI, … |
-
-New Chinese lenses: Chen Kaige, Jia Zhangke, Jiang Wen, Ang Lee, Edward Yang, Tsai Ming-liang, Tsui Hark, Johnnie To, Lou Ye, Diao Yinan, Ning Hao, Cao Baoping. New international lenses: David Lynch, Wes Anderson, Paul Thomas Anderson, Quentin Tarantino, Alfonso Cuarón, Bong Joon-ho, Hayao Miyazaki, Pedro Almodóvar, Michael Haneke, Claire Denis, Yorgos Lanthimos, Ari Aster. Every module follows the same structure and directs the same control scene, so all 44 read as 44 answers to one question.
-
 ## Architecture
 
 ```text
@@ -326,20 +312,6 @@ The MIT grant covers the skill files. The usage rule above is not a licence cond
 - **失败要诊断，不要重摇**。19 个编码失败模式，每个都有机制、按概率排序的成因和成本最低的有效修复。
 - **风格是镜头，不是外套**。选库布里克意味着用广角单点透视把人压进建筑——不是"多加个推镜"。
 
-## 3.0 有什么新东西
-
-v2 掌握的是手艺，v3 把阵容扩满并说开放标准的话。
-
-| | v2.1 | v3.0 |
-|---|---|---|
-| 导演风格 | 20 位（中国 4 位） | 44 位（中国 16 位、国际 28 位） |
-| 风格路由 | 在 `SKILL.md` 里枚举 | `references/director-registry.yaml`——生成的注册表，一层索引 |
-| 确定性检查 | 散文 + CI lint | `scripts/`——注册表生成器 + 包校验器，CI 里跑 |
-| frontmatter | name + description | 新增 `compatibility`；description 不再列导演名单，阵容再涨也守得住 1024 字符的规范上限 |
-| 宿主 | Claude Code | 任意 Agent Skills 宿主——Claude Code、Codex、Cursor、Gemini CLI 等 |
-
-新增中国导演：陈凯歌、贾樟柯、姜文、李安、杨德昌、蔡明亮、徐克、杜琪峰、娄烨、刁亦男、宁浩、曹保平。新增国际导演：大卫·林奇、韦斯·安德森、保罗·托马斯·安德森、昆汀·塔伦蒂诺、阿方索·卡隆、奉俊昊、宫崎骏、佩德罗·阿莫多瓦、迈克尔·哈内克、克莱尔·德尼、欧格斯·兰斯莫斯、阿里·艾斯特。每个模块结构相同、导演同一场控制场景，44 个文件就是对同一个问题的 44 种回答。
-
 ## 架构
 
 ```text
@@ -477,8 +449,32 @@ Mode I：带出入点、留头留尾、由配对首尾帧构造的转场、贯�
 | 18 | Terrence Malick 泰伦斯·马力克 | 自然光、魔幻时刻的广角游移手持、耳语旁白、联想式蒙太奇 |
 | 19 | Michael Mann 迈克尔·曼 | 都市夜景作为冷光场、专业者的能力与孤独、以建筑写寂寞 |
 | 20 | Coen Brothers 科恩兄弟 | 冷面几何黑色喜剧、广角低机位运动、命运作为一个平淡的笑话 |
+| 21 | Chen Kaige 陈凯歌 | 仪式秩序、按等级站位、象征物易手 |
+| 22 | Jia Zhangke 贾樟柯 | 县城平视机位、时代标记、背景里的历史驶过 |
+| 23 | Jiang Wen 姜文 | 广角贴脸、连珠炮台词、烈日下的荒诞 |
+| 24 | Ang Lee 李安 | 克制的镜头、咽回去的话、一个挣来的特写 |
+| 25 | Edward Yang 杨德昌 | 城市系统、玻璃与霓虹、人与人彼此错过 |
+| 26 | Tsai Ming-liang 蔡明亮 | 绝对静止、一具身体熬过空的时间 |
+| 27 | Tsui Hark 徐克 | 贴地仰拍、飞身、被风吹动的变速 |
+| 28 | Johnnie To 杜琪峰 | 几何站位、定住的镜头、命运走进来 |
+| 29 | Lou Ye 娄烨 | 手持追拍、焦点丢失又找回、不修正的现场光 |
+| 30 | Diao Yinan 刁亦男 | 工业冬日黑色电影、霓虹实景光、被吞没的小人物 |
+| 31 | Ning Hao 宁浩 | 广角黑色喜剧、巧合多米诺、方言贫嘴 |
+| 32 | Cao Baoping 曹保平 | 汗、烈日与暴雨、步步逼近的罪感 |
+| 33 | David Lynch 大卫·林奇 | 平常的表面、缓慢推近、嗡鸣变了味 |
+| 34 | Wes Anderson 韦斯·安德森 | 绘本式对称、隔间、冷面活人画 |
+| 35 | Paul Thomas Anderson 保罗·托马斯·安德森 | 群像穿过房间与年代、野心对孤独 |
+| 36 | Quentin Tarantino 昆汀·塔伦蒂诺 | 对话即武器、章节卡、暴力作标点 |
+| 37 | Alfonso Cuarón 阿方索·卡隆 | 人群中的见证镜头、大景深、背景继续活着 |
+| 38 | Bong Joon-ho 奉俊昊 | 楼梯即阶级、类型翻转、可测量的高低差 |
+| 39 | Hayao Miyazaki 宫崎骏 | Layout 先行的动画、用物件证明风、活着的背景 |
+| 40 | Pedro Almodóvar 佩德罗·阿莫多瓦 | 高饱和色块、每场一个红色信号、告白式推近 |
+| 41 | Michael Haneke 迈克尔·哈内克 | 锁死的镜头、扣住决定性瞬间、礼貌的恶 |
+| 42 | Claire Denis 克莱尔·德尼 | 皮肤距离的碎片、省略式叙事、身体记忆 |
+| 43 | Yorgos Lanthimos 欧格斯·兰斯莫斯 | 广角冷面、荒诞规则被逐字遵守 |
+| 44 | Ari Aster 阿里·艾斯特 | 明亮日光下的恐惧、对称布景、背景里的征兆 |
 
-每个模块都带一句话双语镜头、`反例：这不是什么`（点名容易混淆的相邻风格并说明**机制上**的差别）、可被程序读取的 `风格参数` YAML 块（镜头包毫米数、允许与禁止的机位运动、运动预算、光比、色板、平均镜头长度、声音策略、负面词补充）、三段提示词模板和一个落地示例。所有模块都执导**同一个**对照场景，于是这 20 个文件读起来就是同一个问题的 20 种答案。索引与结构见 [references/director_styles/README.md](references/director_styles/README.md)。
+每个模块都带一句话双语镜头、`反例：这不是什么`（点名容易混淆的相邻风格并说明**机制上**的差别）、可被程序读取的 `风格参数` YAML 块（镜头包毫米数、允许与禁止的机位运动、运动预算、光比、色板、平均镜头长度、声音策略、负面词补充）、三段提示词模板和一个落地示例。所有模块都执导**同一个**对照场景，于是这 44 个文件读起来就是同一个问题的 44 种答案。索引与结构见 [references/director_styles/README.md](references/director_styles/README.md)。
 
 **看实际效果**：[`references/director_styles/example_comparisons.md`](references/director_styles/example_comparisons.md) 把同一场戏用多个镜头连续处理一遍，是感受 overlay 到底改变了什么最快的方式。
 
@@ -508,6 +504,48 @@ Mode I：带出入点、留头留尾、由配对首尾帧构造的转场、贯�
 | J | QC 与修复 | 出了问题或看着不对 |
 
 模式可组合。完整制作流程通常是 A→B→C→D→E→F→H→I，G 在底下贯穿，J 收尾。
+
+## 仓库结构
+
+```text
+cinematic-director/
+├── SKILL.md                              # 主流水线：13 步、模式 A–J、路由表
+├── README.md                             # 本文件
+├── CONTRIBUTING.md                       # 如何新增导演 / 适配器 / 类型 / 失败代码
+├── CHANGELOG.md                          # 版本历史
+├── LICENSE                               # MIT
+├── references/
+│   ├── cinematic-language.md             # 镜头语法、焦段、焦点、连续性几何、覆盖、画幅
+│   ├── blocking-and-staging.md           # 站位几何、空间关系、记号、AI 运动可靠性
+│   ├── lighting-and-color.md             # 布光方案、光比、实景光、时段、色板、调色
+│   ├── sound-and-dialogue.md             # 声音层、AI 视频对白、音乐简报、旁白
+│   ├── editing-and-assembly.md           # 节奏数学、切点动机、转场工程、时间线
+│   ├── genre-playbooks.md                # 各类型的导演默认值
+│   ├── product-and-macro.md              # 产品、包装、化妆品、食物、微距
+│   ├── prompt-lexicon.md                 # 动词库、替换表、负面词、中英术语
+│   ├── failure-modes.md                  # 编码手册 F1–F19、成本阶梯、三振规则
+│   ├── ai-video-tool-adapters.md         # 视频模型界面、提示词形态 S1–S4
+│   ├── image-model-adapters.md           # 图像模型界面、角色/场景一致性
+│   ├── continuity-bible.md               # 角色/场景/道具/镜头结构 + 完整示例
+│   ├── production-workflow.md            # 操作循环、难度量表、版本管理、交接
+│   ├── director-registry.yaml            # 生成的风格索引（scripts/build_registry.py）
+│   └── director_styles/                  # 44 个风格 overlay + 索引 + 对比
+├── scripts/
+│   ├── build_registry.py                 # 从模块重新生成导演注册表
+│   └── validate_skill.py                 # 规范 + 结构 + 注册表 + evals + 链接检查（CI）
+├── assets/
+│   ├── beat-sheet-template.md            # 模式 B
+│   ├── director-book-template.md         # 模式 C
+│   ├── shot-plan-template.md             # 模式 D
+│   ├── keyframe-prompt-template.md       # 模式 E
+│   ├── video-prompt-template.md          # 模式 F
+│   ├── sound-plan-template.md            # 模式 H
+│   ├── edit-timeline-template.md         # 模式 I
+│   └── qc-checklist.md                   # 模式 J
+└── evals/
+    ├── evals.json                        # 行为契约
+    └── run.md                            # 如何跑这套评测并打分
+```
 
 ## 扩展方式
 
