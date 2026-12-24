@@ -6,6 +6,42 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-23
+
+The roster release. Twenty director lenses become forty-four, and the package now speaks the
+Agent Skills open standard (agentskills.io) instead of assuming one host.
+
+### Added
+
+- **24 director modules** (21-44), same structure, same shared control scene:
+  - Chinese (+12): Chen Kaige, Jia Zhangke, Jiang Wen, Ang Lee, Edward Yang, Tsai Ming-liang,
+    Tsui Hark, Johnnie To, Lou Ye, Diao Yinan, Ning Hao, Cao Baoping. The Chinese roster goes
+    from 4 of 20 to 16 of 44.
+  - International (+12): David Lynch, Wes Anderson, Paul Thomas Anderson, Quentin Tarantino,
+    Alfonso Cuarón, Bong Joon-ho, Hayao Miyazaki (animation-direction lens), Pedro Almodóvar,
+    Michael Haneke, Claire Denis, Yorgos Lanthimos, Ari Aster.
+- **`references/director-registry.yaml`** — generated one-level-deep index of all 44 lenses
+  (id, module file, both names, region, one-line lens). Step 4 routes through it and loads
+  exactly one module; `SKILL.md` no longer enumerates directors anywhere.
+- **`scripts/`** — deterministic steps as code, per the standard's progressive-disclosure model:
+  `build_registry.py` regenerates the registry from the modules, `validate_skill.py` checks
+  spec limits (name, description ≤1024, compatibility ≤500, SKILL.md ≤500 lines), registry
+  freshness, every module's section order and `风格参数` schema, eval references, and internal
+  links. CI runs it on every push and PR.
+- **`compatibility:` frontmatter** and cross-platform install instructions (Claude Code, Codex,
+  Cursor, Gemini CLI). The skill needs no network, API keys, or MCP server on any host.
+- **24 eval cases**, one per new lens, each loading through the registry; 81 cases total.
+- Choosing-a-lens table extended to cover the new roster.
+
+### Changed
+
+- `SKILL.md` description rewritten: third person, what + when, no director list — 832 characters
+  against the 1024 cap, with headroom that no longer shrinks as directors are added.
+- Intake `director_style:` is now `<id from references/director-registry.yaml> | none` instead of
+  a 20-value enum that every roster change had to edit in three places.
+- Adding a director is now: write the module, add one row to `scripts/build_registry.py`,
+  re-run it, update two tables, add an eval case. `SKILL.md` is not touched.
+
 ## [2.1.0] - 2026-08-27
 
 An audit release. A full adversarial audit of the package found the content layer sound and the

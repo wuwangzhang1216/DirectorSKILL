@@ -1,6 +1,6 @@
 # One scene, eight lenses
 
-Every style module in this directory directs the **same** control scene, so the twenty files can be read as twenty answers to one question. This file lines eight of them up side by side.
+Every style module in this directory directs the **same** control scene, so the forty-four files can be read as forty-four answers to one question. This file lines eight of them up side by side.
 
 Read it to feel what a style overlay actually changes — blocking, shot count, lens, light, palette, sound, and the prompt that comes out the other end — and what it does not: the dramatic situation, the continuity discipline, and the requirement that every shot earn its place.
 
@@ -125,6 +125,28 @@ Work backwards from what the scene is actually about, not from which director yo
 | Ornate cruelty that the frame refuses to condemn | Park Chan-wook |
 | A social ladder climbed by talking, and the fall at the top | Scorsese |
 | A structure the audience has to solve while it runs | Nolan |
+| An era passing behind people who cannot leave | Jia Zhangke, Edward Yang |
+| Ritual order raising or crushing one person | Chen Kaige, Zhang Yimou |
+| Words swallowed until they cannot be | Ang Lee, Bergman |
+| A body enduring empty time and empty rooms | Tsai Ming-liang, Hou Hsiao-hsien |
+| Speed, wind, and blades over a tilted world | Tsui Hark, Kurosawa |
+| A formation of professionals waiting for fate | Johnnie To, Michael Mann |
+| Chasing someone through a crowd, focus lost and found | Lou Ye, Wong Kar-wai |
+| Industrial winter, neon, a small person swallowed | Diao Yinan, Refn |
+| Coincidence knocking small-timers into each other | Ning Hao, Coen Brothers |
+| Guilt cornering a person under sun and rainstorm | Cao Baoping, Park Chan-wook |
+| The ordinary surface humming with something wrong | David Lynch, Ari Aster |
+| A world arranged as a picture book | Wes Anderson, Kubrick |
+| Ambition and loneliness colliding over decades | Paul Thomas Anderson, Scorsese |
+| Talk as the weapon, violence as the punctuation | Quentin Tarantino, Coen Brothers |
+| A witness camera inside a crowd and a crisis | Alfonso Cuarón, Villeneuve |
+| Class drawn as stairs, comedy flipping to dread | Bong Joon-ho, Park Chan-wook |
+| Wind, weather, and a world already alive | Hayao Miyazaki, Malick |
+| Emotion painted on walls, red speaking first | Pedro Almodóvar, Fellini |
+| The decisive moment withheld, politely | Michael Haneke, Bergman |
+| What the body remembers, unsaid | Claire Denis, Wong Kar-wai |
+| An absurd rule set, obeyed deadpan | Yorgos Lanthimos, Kubrick |
+| Bright daylight that will not stop being wrong | Ari Aster, David Lynch |
 
 Two rules. **One lens at a time** — mixing produces incoherence, not fusion. And a lens is a starting position, not a cage: the module gives you the defaults, the scene tells you which one to break.
 
