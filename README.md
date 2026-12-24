@@ -1,12 +1,12 @@
 # Cinematic Director Skill
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-![Claude Skill](https://img.shields.io/badge/Claude_Skill-cinematic--director-blue)
-![Version](https://img.shields.io/badge/version-2.1.0-green)
+![Agent Skill](https://img.shields.io/badge/Agent_Skill-cinematic--director-blue)
+![Version](https://img.shields.io/badge/version-3.0.0-green)
 [![markdownlint](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/markdownlint.yml/badge.svg)](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/markdownlint.yml)
 [![links](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/links.yml/badge.svg)](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/links.yml)
 
-A Claude Code / Claude Agent skill that turns a script, a paragraph of prose, or a single keyframe into a complete production plan — beats, director's book, blocking, shot list with coverage, keyframe prompts, image-to-video motion prompts, a sound plan, an edit timeline, a continuity bible, and a coded QC repair loop. Optionally apply one of twenty director-style lenses as a coherent overlay across the entire pass.
+An [Agent Skill](https://agentskills.io) (open standard) that turns a script, a paragraph of prose, or a single keyframe into a complete production plan — beats, director's book, blocking, shot list with coverage, keyframe prompts, image-to-video motion prompts, a sound plan, an edit timeline, a continuity bible, and a coded QC repair loop. Optionally apply one of 44 director-style lenses — 16 Chinese, 28 international — as a coherent overlay across the entire pass.
 
 > [中文版本](#中文版本)
 
@@ -24,6 +24,20 @@ This skill replaces adjective soup with **directorial reasoning**:
 - **Continuity is engineered**, not hoped for. Identity strings, light direction, screen direction, and era locks are written once and repeated verbatim.
 - **Failures get diagnosed, not re-rolled.** Nineteen coded failure modes, each with its mechanism, its ranked causes, and the cheapest fix that addresses it.
 - **Style is a lens**, not a costume. Choosing Kubrick means wide-angle one-point perspective pressing people into architecture — not "add a zoom."
+
+## What's new in 3.0
+
+v2 knew the craft. v3 scales the roster and speaks the open standard.
+
+| | v2.1 | v3.0 |
+|---|---|---|
+| Director lenses | 20 (4 Chinese) | 44 (16 Chinese, 28 international) |
+| Lens routing | enumerated in `SKILL.md` | `references/director-registry.yaml` — generated index, one level deep |
+| Deterministic checks | prose + CI lint | `scripts/` — registry builder + package validator, run in CI |
+| Frontmatter | name + description | + `compatibility`; description no longer lists directors, so it stays inside the 1024-char spec cap as the roster grows |
+| Hosts | Claude Code | any Agent Skills host — Claude Code, Codex, Cursor, Gemini CLI, … |
+
+New Chinese lenses: Chen Kaige, Jia Zhangke, Jiang Wen, Ang Lee, Edward Yang, Tsai Ming-liang, Tsui Hark, Johnnie To, Lou Ye, Diao Yinan, Ning Hao, Cao Baoping. New international lenses: David Lynch, Wes Anderson, Paul Thomas Anderson, Quentin Tarantino, Alfonso Cuarón, Bong Joon-ho, Hayao Miyazaki, Pedro Almodóvar, Michael Haneke, Claire Denis, Yorgos Lanthimos, Ari Aster. Every module follows the same structure and directs the same control scene, so all 44 read as 44 answers to one question.
 
 ## What's new in 2.0
 
@@ -82,25 +96,31 @@ See [CHANGELOG.md](CHANGELOG.md) for the full list. The step renumbering (10→1
 │   production                  │      │   behavior contract         │
 │     continuity-bible   Mode G │      └─────────────────────────────┘
 │     production-workflow       │
-│   director_styles/  20 lenses │
+│   director-registry.yaml      │
+│   director_styles/  44 lenses │
 └───────────────────────────────┘
 ```
 
-**One skill, optional style overlay.** `SKILL.md` is always the entry point. When the user names a director, Step 4 loads exactly one style file, and its `风格参数` YAML block overrides defaults at Steps 5, 7, 8, and 10. Style files are reference modules — they are *not* separately registered skills, so the host agent never has to disambiguate.
+**One skill, optional style overlay.** `SKILL.md` is always the entry point. When the user names a director, Step 4 resolves the id in `references/director-registry.yaml` and loads exactly one style file, and its `风格参数` YAML block overrides defaults at Steps 5, 7, 8, and 10. Style files are reference modules — they are *not* separately registered skills, so the host agent never has to disambiguate.
 
 ## Installation
 
-Skill files live in `~/.claude/skills/<skill-name>/` (user-level) or `.claude/skills/<skill-name>/` (project-level). The folder name must match the `name:` field in `SKILL.md` (`cinematic-director`).
+This package follows the [Agent Skills open standard](https://agentskills.io): a folder with `SKILL.md` at its root, plus `references/`, `assets/`, `scripts/`, and `evals/`. Any host that reads the standard can load it — Claude Code, Codex, Cursor, Gemini CLI, and others. The folder name must match the `name:` field in `SKILL.md` (`cinematic-director`).
+
+Clone it into your host's skills directory (user-level paths shown; most hosts also support a project-level equivalent):
 
 ```bash
+# Claude Code
 git clone https://github.com/wuwangzhang1216/DirectorSKILL.git ~/.claude/skills/cinematic-director
+
+# Codex
+git clone https://github.com/wuwangzhang1216/DirectorSKILL.git ~/.codex/skills/cinematic-director
+
+# Gemini CLI
+git clone https://github.com/wuwangzhang1216/DirectorSKILL.git ~/.muse/skills/cinematic-director
 ```
 
-```bash
-git clone https://github.com/wuwangzhang1216/DirectorSKILL.git .claude/skills/cinematic-director
-```
-
-Reload Claude Code (or your host agent) and the skill becomes available.
+For Cursor and other hosts, check the host's skills documentation for its directory, then clone there under the name `cinematic-director`. Reload the host agent and the skill becomes available. The optional `scripts/` validators need Python 3.10+ and PyYAML; the skill itself needs no network, no API keys, and no MCP server.
 
 ## Updating
 
@@ -179,8 +199,32 @@ Mode I: a timeline with in/out points, trim handles, transitions built from pair
 | 18 | Terrence Malick 泰伦斯·马力克 | Available light, wandering wide handheld at magic hour, whispered voice-over |
 | 19 | Michael Mann 迈克尔·曼 | Urban night as a cold luminous field, professional competence, loneliness as architecture |
 | 20 | Coen Brothers 科恩兄弟 | Deadpan geometric dark comedy, wide low-mounted moves, fate as a flat joke |
+| 21 | Chen Kaige 陈凯歌 | Ritual order, ranked blocking, symbolic objects changing hands |
+| 22 | Jia Zhangke 贾樟柯 | County-town eye level, era markers, background history driving past |
+| 23 | Jiang Wen 姜文 | Wide lens in faces, rapid-fire dialogue, fierce sunlight absurdity |
+| 24 | Ang Lee 李安 | Polite camera, swallowed words, one earned close-up |
+| 25 | Edward Yang 杨德昌 | Urban systems, glass and neon, people missing each other |
+| 26 | Tsai Ming-liang 蔡明亮 | Absolute stillness, a body enduring empty time |
+| 27 | Tsui Hark 徐克 | Ground-hugging tilt, flying bodies, wind-blown speed ramps |
+| 28 | Johnnie To 杜琪峰 | Geometric formations, held camera, fate walking in |
+| 29 | Lou Ye 娄烨 | Handheld chase, focus lost and found, uncorrected available light |
+| 30 | Diao Yinan 刁亦男 | Industrial winter noir, neon practicals, swallowed small-timers |
+| 31 | Ning Hao 宁浩 | Wide-lens black comedy, coincidence dominoes, dialect patter |
+| 32 | Cao Baoping 曹保平 | Sweat, scorching sun and rainstorm, guilt closing in |
+| 33 | David Lynch 大卫·林奇 | Ordinary surfaces, slow push-in, the hum turning wrong |
+| 34 | Wes Anderson 韦斯·安德森 | Picture-book symmetry, compartments, deadpan tableaux |
+| 35 | Paul Thomas Anderson 保罗·托马斯·安德森 | Ensembles through rooms and decades, ambition vs loneliness |
+| 36 | Quentin Tarantino 昆汀·塔伦蒂诺 | Talk as weapon, chapter cards, violence as punctuation |
+| 37 | Alfonso Cuarón 阿方索·卡隆 | Witness camera in crowds, deep focus, background keeps living |
+| 38 | Bong Joon-ho 奉俊昊 | Stairs as class, genre flips, measurable height differences |
+| 39 | Hayao Miyazaki 宫崎骏 | Layout-first animation, wind with proof objects, living backgrounds |
+| 40 | Pedro Almodóvar 佩德罗·阿莫多瓦 | Saturated color blocks, one red signal per scene, confession push-ins |
+| 41 | Michael Haneke 迈克尔·哈内克 | Locked camera, decisive moment withheld, polite evil |
+| 42 | Claire Denis 克莱尔·德尼 | Skin-distance fragments, elliptical narrative, body memory |
+| 43 | Yorgos Lanthimos 欧格斯·兰斯莫斯 | Wide-lens deadpan, absurd rules obeyed literally |
+| 44 | Ari Aster 阿里·艾斯特 | Bright daylight dread, symmetrical sets, background omens |
 
-Each module carries a bilingual one-line lens, a `反例 / What this lens is NOT` section naming the adjacent styles it gets confused with and the *mechanical* difference, a machine-readable `风格参数` YAML block (lens kit in mm, allowed and forbidden camera moves, motion budget, key ratio, palette, average shot length, sound policy, negative-prompt additions), three prompt templates, and a worked example. Every module directs the **same** control scene, so the twenty read as twenty answers to one question. Index and structure: [references/director_styles/README.md](references/director_styles/README.md).
+Each module carries a bilingual one-line lens, a `反例 / What this lens is NOT` section naming the adjacent styles it gets confused with and the *mechanical* difference, a machine-readable `风格参数` YAML block (lens kit in mm, allowed and forbidden camera moves, motion budget, key ratio, palette, average shot length, sound policy, negative-prompt additions), three prompt templates, and a worked example. Every module directs the **same** control scene, so the forty-four read as forty-four answers to one question. Index and structure: [references/director_styles/README.md](references/director_styles/README.md).
 
 **See it in action.** [`references/director_styles/example_comparisons.md`](references/director_styles/example_comparisons.md) renders one scene under several lenses back to back — the fastest way to feel what an overlay actually changes.
 
@@ -234,7 +278,11 @@ cinematic-director/
 │   ├── image-model-adapters.md           # Image model surfaces, character/location consistency
 │   ├── continuity-bible.md               # Character/location/prop/shot schemas + worked example
 │   ├── production-workflow.md            # Operating loop, difficulty rubric, versioning, handoff
-│   └── director_styles/                  # 20 style overlays + index + comparisons
+│   ├── director-registry.yaml            # Generated lens index (scripts/build_registry.py)
+│   └── director_styles/                  # 44 style overlays + index + comparisons
+├── scripts/
+│   ├── build_registry.py                 # Regenerate the director registry from modules
+│   └── validate_skill.py                 # Spec + schema + registry + evals + links check (CI)
 ├── assets/
 │   ├── beat-sheet-template.md            # Mode B
 │   ├── director-book-template.md         # Mode C
@@ -251,7 +299,7 @@ cinematic-director/
 
 ## Extending
 
-- **Add a director**: `references/director_styles/NN_<slug>.md` using the v2 section structure, with a filled `风格参数` block and the shared control scene; then register in four places.
+- **Add a director**: `references/director_styles/NN_<slug>.md` using the module section structure, with a filled `风格参数` block and the shared control scene; add one row to `scripts/build_registry.py`, re-run it, update the tables, and run `scripts/validate_skill.py`. `SKILL.md` needs no edit — it routes through the registry.
 - **Add a video or image tool**: append an adapter block plus a matrix column. No `SKILL.md` change needed unless the tool shifts a global default.
 - **Add a genre**: append a block to `references/genre-playbooks.md` using the same fixed field set, plus a row in the comparison table.
 - **Add a failure code**: F-codes are append-only; add F20+ with symptom, ranked causes, cost-ordered fixes, and a before/after pair.
@@ -279,12 +327,12 @@ The MIT grant covers the skill files. The usage rule above is not a licence cond
 # Cinematic Director Skill（中文版本）
 
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-![Skill](https://img.shields.io/badge/Claude_Skill-cinematic--director-blue)
-![版本](https://img.shields.io/badge/version-2.1.0-green)
+![Skill](https://img.shields.io/badge/Agent_Skill-cinematic--director-blue)
+![版本](https://img.shields.io/badge/version-3.0.0-green)
 [![lint](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/markdownlint.yml/badge.svg)](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/markdownlint.yml)
 [![link check](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/links.yml/badge.svg)](https://github.com/wuwangzhang1216/DirectorSKILL/actions/workflows/links.yml)
 
-一个 Claude Code / Claude Agent skill：把剧本、一段散文或一张关键帧，转化为完整的制作方案——节拍表、导演书、走位、含覆盖策略的分镜表、关键帧提示词、图生视频动作提示词、声音方案、剪辑时间线、连贯性圣经，以及带编码的 QC 修复流程。可叠加 20 位导演风格中的任意一位，作为贯穿全流程的统一镜头。
+一个 [Agent Skill](https://agentskills.io)（开放标准）：把剧本、一段散文或一张关键帧，转化为完整的制作方案——节拍表、导演书、走位、含覆盖策略的分镜表、关键帧提示词、图生视频动作提示词、声音方案、剪辑时间线、连贯性圣经，以及带编码的 QC 修复流程。可叠加 44 位导演风格中的任意一位（中国 16 位、国际 28 位），作为贯穿全流程的统一镜头。
 
 ## 为什么需要它
 
@@ -298,6 +346,20 @@ The MIT grant covers the skill files. The usage rule above is not a licence cond
 - **连贯性是设计出来的**。身份串、光位、画面方向、年代锁定写一次，然后逐字复用。
 - **失败要诊断，不要重摇**。19 个编码失败模式，每个都有机制、按概率排序的成因和成本最低的有效修复。
 - **风格是镜头，不是外套**。选库布里克意味着用广角单点透视把人压进建筑——不是"多加个推镜"。
+
+## 3.0 有什么新东西
+
+v2 掌握的是手艺，v3 把阵容扩满并说开放标准的话。
+
+| | v2.1 | v3.0 |
+|---|---|---|
+| 导演风格 | 20 位（中国 4 位） | 44 位（中国 16 位、国际 28 位） |
+| 风格路由 | 在 `SKILL.md` 里枚举 | `references/director-registry.yaml`——生成的注册表，一层索引 |
+| 确定性检查 | 散文 + CI lint | `scripts/`——注册表生成器 + 包校验器，CI 里跑 |
+| frontmatter | name + description | 新增 `compatibility`；description 不再列导演名单，阵容再涨也守得住 1024 字符的规范上限 |
+| 宿主 | Claude Code | 任意 Agent Skills 宿主——Claude Code、Codex、Cursor、Gemini CLI 等 |
+
+新增中国导演：陈凯歌、贾樟柯、姜文、李安、杨德昌、蔡明亮、徐克、杜琪峰、娄烨、刁亦男、宁浩、曹保平。新增国际导演：大卫·林奇、韦斯·安德森、保罗·托马斯·安德森、昆汀·塔伦蒂诺、阿方索·卡隆、奉俊昊、宫崎骏、佩德罗·阿莫多瓦、迈克尔·哈内克、克莱尔·德尼、欧格斯·兰斯莫斯、阿里·艾斯特。每个模块结构相同、导演同一场控制场景，44 个文件就是对同一个问题的 44 种回答。
 
 ## 2.0 有什么新东西
 
@@ -356,25 +418,31 @@ v1 掌握的是导演的词汇，v2 掌握的是词汇背后的手艺。
 │   制作                        │      │   行为契约                   │
 │     continuity-bible   Mode G │      └─────────────────────────────┘
 │     production-workflow       │
-│   director_styles/  20 位导演 │
+│   director-registry.yaml      │
+│   director_styles/  44 位导演 │
 └───────────────────────────────┘
 ```
 
-**一个 skill，可选风格叠加。** `SKILL.md` 始终是入口。用户点名导演时，Step 4 只加载一个风格文件，其 `风格参数` YAML 块覆盖 Step 5 / 7 / 8 / 10 的默认值。风格文件是参考模块——它们*不会*被宿主 agent 单独注册为 skill，不会产生歧义。
+**一个 skill，可选风格叠加。** `SKILL.md` 始终是入口。用户点名导演时，Step 4 先在 `references/director-registry.yaml` 里解析 id，再只加载一个风格文件，其 `风格参数` YAML 块覆盖 Step 5 / 7 / 8 / 10 的默认值。风格文件是参考模块——它们*不会*被宿主 agent 单独注册为 skill，不会产生歧义。
 
 ## 安装
 
-skill 文件放在 `~/.claude/skills/<skill-name>/`（用户级）或 `.claude/skills/<skill-name>/`（项目级）。文件夹名必须与 `SKILL.md` 的 `name:` 一致（`cinematic-director`）。
+本包遵循 [Agent Skills 开放标准](https://agentskills.io)：一个文件夹，根目录放 `SKILL.md`，外加 `references/`、`assets/`、`scripts/`、`evals/`。任何读这个标准的宿主都能加载——Claude Code、Codex、Cursor、Gemini CLI 等。文件夹名必须与 `SKILL.md` 的 `name:` 一致（`cinematic-director`）。
+
+克隆到你的宿主的 skills 目录（下面是用户级路径；多数宿主也有项目级等价位置）：
 
 ```bash
+# Claude Code
 git clone https://github.com/wuwangzhang1216/DirectorSKILL.git ~/.claude/skills/cinematic-director
+
+# Codex
+git clone https://github.com/wuwangzhang1216/DirectorSKILL.git ~/.codex/skills/cinematic-director
+
+# Gemini CLI
+git clone https://github.com/wuwangzhang1216/DirectorSKILL.git ~/.muse/skills/cinematic-director
 ```
 
-```bash
-git clone https://github.com/wuwangzhang1216/DirectorSKILL.git .claude/skills/cinematic-director
-```
-
-重新加载 Claude Code（或你的宿主 agent）即可触发。
+Cursor 等其他宿主请查其 skills 文档确认目录，再以 `cinematic-director` 为名克隆进去。重新加载宿主 agent 即可触发。可选的 `scripts/` 校验器需要 Python 3.10+ 和 PyYAML；skill 本身不需要网络、API key 或 MCP server。
 
 ## 更新
 

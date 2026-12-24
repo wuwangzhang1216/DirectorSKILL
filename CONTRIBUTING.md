@@ -123,15 +123,14 @@ A director style is a coherent lens applied at Step 4, overriding defaults at St
 
 3. **Use the shared control scene** in `落地示例`: a person stands at a closed apartment door holding something they intend to give away, hesitates, and leaves without knocking. Every module directs the same scene so the library can be read as a set of answers to one question. Do not substitute your own scene.
 
-4. **Register the style** in four places:
+4. **Register the style**:
+   - Add one row to `DIRECTORS` in `scripts/build_registry.py`, then run `python3 scripts/build_registry.py` to regenerate `references/director-registry.yaml`. `SKILL.md` routes through the registry and needs no edit — that is what keeps its `description:` inside the 1024-character spec cap as the roster grows.
    - `references/director_styles/README.md` — add a table row.
-   - `SKILL.md` frontmatter `description:` — append the director to the parenthetical list.
-   - `SKILL.md` intake schema `director_style:` enum and Step 4 "Available:" line.
-   - Top-level `README.md` — add a row to both the EN and 中文 tables and to the repo-structure tree.
+   - Top-level `README.md` — add a row to the EN table.
 
 5. **Add an eval case** in `evals/evals.json` proving the overlay changes camera, palette, pacing, or sound versus the unstyled baseline, plus a copyright-safety assertion.
 
-6. **Run CI locally if you can**: `npx markdownlint-cli2 "**/*.md"` and `lychee --offline "**/*.md"`.
+6. **Run the checks locally**: `python3 scripts/validate_skill.py` (spec limits, registry freshness, module schema, eval references, internal links), plus `npx markdownlint-cli2 "**/*.md"` and `lychee --offline "**/*.md"` if you have them.
 
 ### Copyright safety
 
@@ -217,7 +216,7 @@ Assertions should be **observable** in the output text (never about hidden reaso
 ## Pull request checklist
 
 - [ ] CI is green (markdownlint + links workflows)
-- [ ] New director: registered in all four places + `风格参数` block filled + shared control scene used + new eval case
+- [ ] New director: registry regenerated + tables updated + `风格参数` block filled + shared control scene used + new eval case + `scripts/validate_skill.py` passes
 - [ ] New tool adapter: block added, matrix column added, no unhedged version/price/limit claims
 - [ ] Pipeline or mode change: `SKILL.md` step numbers still 1..13 and modes still A..J across every file that references them, `README.md` architecture diagram updated, `CHANGELOG.md` Unreleased section updated
 - [ ] Eval suite run per `evals/run.md`, with new or changed cases passing
@@ -272,7 +271,7 @@ Issues live at <https://github.com/wuwangzhang1216/DirectorSKILL/issues>. Useful
 1. 在 `references/director_styles/` 下新建 `NN_<slug>.md`，严格沿用 v2 的 14 节结构（见上方英文段或任一现有模块）。
 2. 认真写两个关键小节：`反例：这不是什么` 要指名两三个容易混淆的相邻风格并说明**机制上**的差别（引用其他模块编号），`风格参数` 的 YAML 必须逐字段填满。如果两个模块的参数几乎一样，说明其中一个不是独立镜头。
 3. `落地示例` 必须使用统一对照场景：一个人拿着打算送出的东西站在关着的公寓门前，犹豫，然后没有敲门就离开。不要换场景。
-4. 登记 4 处：风格索引 README、`SKILL.md` frontmatter description、`SKILL.md` 的 enum 与 Step 4 列表、顶层 README 的中英表和结构树。
+4. 登记：在 `scripts/build_registry.py` 的 `DIRECTORS` 里加一行，运行它重新生成 `references/director-registry.yaml`；再更新风格索引 README 和顶层 README 的英文表。`SKILL.md` 通过注册表路由，无需改动——这正是阵容变大时 description 还能守住 1024 字符上限的原因。
 5. 加 eval 用例，验证 overlay 切实改变了镜头/色彩/节奏/声音，并包含版权安全断言。
 6. 本地跑 `npx markdownlint-cli2 "**/*.md"` 和 `lychee --offline "**/*.md"`。
 
@@ -303,7 +302,7 @@ Issues live at <https://github.com/wuwangzhang1216/DirectorSKILL/issues>. Useful
 ## PR 检查清单
 
 - [ ] CI 全绿（markdownlint + links）
-- [ ] 加导演 = 4 处登记 + `风格参数` 填满 + 使用统一对照场景 + 新 eval 用例
+- [ ] 加导演 = 注册表重新生成 + 表格更新 + `风格参数` 填满 + 使用统一对照场景 + 新 eval 用例 + `scripts/validate_skill.py` 通过
 - [ ] 加工具适配器 = 段落 + 矩阵列 + 无未加限定的版本/价格/上限声明
 - [ ] 改流水线或模式 = 全库步骤号仍是 1..13、模式仍是 A..J，README 架构图与 CHANGELOG 同步
 - [ ] 按 `evals/run.md` 跑过 eval 套件，新增/改动的用例通过

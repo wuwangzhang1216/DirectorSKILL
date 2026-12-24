@@ -30,6 +30,30 @@ These are **reference modules**, not standalone skills. The host agent never loa
 | [18_malick.md](18_malick.md) | Terrence Malick 泰伦斯·马力克 | Available light, wide wandering handheld at magic hour, whispered voice-over, associative montage |
 | [19_michael_mann.md](19_michael_mann.md) | Michael Mann 迈克尔·曼 | Urban night as a cold luminous field, professional competence, loneliness as architecture |
 | [20_coen_brothers.md](20_coen_brothers.md) | Coen Brothers 科恩兄弟 | Deadpan geometric dark comedy, wide low-mounted moves, fate as a flat joke |
+| [21_chen_kaige.md](21_chen_kaige.md) | Chen Kaige 陈凯歌 | Place the person inside a building with rules, then watch the rules raise or crush him. |
+| [22_jia_zhangke.md](22_jia_zhangke.md) | Jia Zhangke 贾樟柯 | The camera stands at eye level on a county-town street and lets the era drive past behind the people. |
+| [23_jiang_wen.md](23_jiang_wen.md) | Jiang Wen 姜文 | Push the lens into faces, let them talk over each other, and make the sunlight fiercer as things get more absurd. |
+| [24_ang_lee.md](24_ang_lee.md) | Ang Lee 李安 | The camera stands politely in the room, watching someone swallow every word until they cannot. |
+| [25_edward_yang.md](25_edward_yang.md) | Edward Yang 杨德昌 | The camera watches like the city itself, calm, as small people miss each other between glass and neon. |
+| [26_tsai_ming_liang.md](26_tsai_ming_liang.md) | Tsai Ming-liang 蔡明亮 | The camera does not move at all, watching one body endure time inside an empty space. |
+| [27_tsui_hark.md](27_tsui_hark.md) | Tsui Hark 徐克 | The camera hugs the ground and tilts up as bodies and blades fly overhead through wind-blown chaos. |
+| [28_johnnie_to.md](28_johnnie_to.md) | Johnnie To 杜琪峰 | Everyone stands fixed in formation, the camera holds still, and fate walks in on its own. |
+| [29_lou_ye.md](29_lou_ye.md) | Lou Ye 娄烨 | The camera chases the back of someone's head through a crowd, breathless, like a friend about to lose them. |
+| [30_diao_yinan.md](30_diao_yinan.md) | Diao Yinan 刁亦男 | The camera stands still in a winter industrial city and watches small people get swallowed by neon and smokestacks. |
+| [31_ning_hao.md](31_ning_hao.md) | Ning Hao 宁浩 | The camera jogs along inches from small-timers' faces while coincidences knock everyone into each other like dominoes. |
+| [32_cao_baoping.md](32_cao_baoping.md) | Cao Baoping 曹保平 | The camera breathes against sweating skin while people are cornered by their own guilt under scorching sun and rainstorms. |
+| [33_david_lynch.md](33_david_lynch.md) | David Lynch 大卫·林奇 | The camera pushes slowly into the most ordinary surface until the hum underneath it turns wrong. |
+| [34_wes_anderson.md](34_wes_anderson.md) | Wes Anderson 韦斯·安德森 | The camera arranges the world as an open picture book, everything in its assigned compartment. |
+| [35_paul_thomas_anderson.md](35_paul_thomas_anderson.md) | Paul Thomas Anderson 保罗·托马斯·安德森 | The camera follows an ensemble through rooms and decades until ambition and loneliness collide on one face. |
+| [36_quentin_tarantino.md](36_quentin_tarantino.md) | Quentin Tarantino 昆汀·塔伦蒂诺 | Two people talk pop culture across a table; the longer they talk, the louder the gun under it gets. |
+| [37_alfonso_cuaron.md](37_alfonso_cuaron.md) | Alfonso Cuarón 阿方索·卡隆 | The camera pushes into the crowd as a witness: foreground flees, background keeps living. |
+| [38_bong_joon_ho.md](38_bong_joon_ho.md) | Bong Joon-ho 奉俊昊 | Stairs are class: the camera follows people downward, and comedy flips into dread halfway. |
+| [39_hayao_miyazaki.md](39_hayao_miyazaki.md) | Hayao Miyazaki 宫崎骏 | The world exists first and the wind is already blowing; the character merely walks into a living painting. |
+| [40_pedro_almodovar.md](40_pedro_almodovar.md) | Pedro Almodóvar 佩德罗·阿莫多瓦 | Paint the emotion on the walls: red speaks first, and only then do people dare tell the truth. |
+| [41_michael_haneke.md](41_michael_haneke.md) | Michael Haneke 迈克尔·哈内克 | The camera stays nailed in place and refuses the decisive moment, forcing you to admit you wanted to see it. |
+| [42_claire_denis.md](42_claire_denis.md) | Claire Denis 克莱尔·德尼 | The camera stays at skin distance, filming what the body remembers and never what the mouth explains. |
+| [43_yorgos_lanthimos.md](43_yorgos_lanthimos.md) | Yorgos Lanthimos 欧格斯·兰斯莫斯 | The camera steps back and watches, deadpan, as an absurd rule set corners ordinary people. |
+| [44_ari_aster.md](44_ari_aster.md) | Ari Aster 阿里·艾斯特 | The camera holds still on the brightest room until ordinary details start to feel wrong. |
 
 ## Module structure
 
@@ -57,11 +81,11 @@ Two sections carry most of the practical weight:
 - **反例 / What this lens is NOT** names the adjacent style each director gets confused with and states the mechanical difference. Kubrick and Fincher are both cold and controlled — one presses people into architecture with a wide lens and one-point perspective, the other isolates them as specimens with long-lens compression. That distinction is what makes an overlay produce a different film rather than a different adjective.
 - **风格参数 / Style parameters** is a YAML block the main skill reads directly: lens kit in mm, preferred and forbidden camera moves, motion budget, shot-size bias, composition patterns, key quality and ratio, palette, average shot length, transition bias, sound policy, performance register, aspect bias, AI clip duration and prompt bias, and the negative-prompt additions that style requires.
 
-Every module ends by directing the **same** control scene — a person stands at a closed apartment door holding something they intend to give away, hesitates, and leaves without knocking — so the twenty files can be read side by side as twenty answers to one question.
+Every module ends by directing the **same** control scene — a person stands at a closed apartment door holding something they intend to give away, hesitates, and leaves without knocking — so the forty-four files can be read side by side as forty-four answers to one question.
 
 ## See it in action
 
-[example_comparisons.md](example_comparisons.md) takes a single scene and treats it under eight lenses back to back, with a matrix of what each one changes and a "choosing a lens" table covering all twenty. Load it at Step 4 whenever a lens has to be chosen — the user named two directors, or named none and wants to see what an overlay concretely buys. Every figure in it is quoted from a module; where they disagree, the module wins.
+[example_comparisons.md](example_comparisons.md) takes a single scene and treats it under eight lenses back to back, with a matrix of what each one changes and a "choosing a lens" table. Load it at Step 4 whenever a lens has to be chosen — the user named two directors, or named none and wants to see what an overlay concretely buys. Every figure in it is quoted from a module; where they disagree, the module wins.
 
 ## How the main skill uses these
 
@@ -78,11 +102,11 @@ Only one style is active at a time. If a user names two, pick the one that bette
 
 ## Adding a new style
 
-Create `NN_<slug>.md` in this directory using the section structure above, with a complete `风格参数` YAML block and the shared worked-example scene. Then register it in `SKILL.md` (frontmatter description, intake enum, Step 4 list), the table above, and the top-level `README.md` tables. Add an eval case that proves the overlay changes camera, palette, pacing, or sound versus the unstyled baseline, plus a copyright-safety assertion. Full instructions: [../../CONTRIBUTING.md](../../CONTRIBUTING.md).
+Create `NN_<slug>.md` in this directory using the section structure above, with a complete `风格参数` YAML block and the shared worked-example scene. Then add one row to `DIRECTORS` in `../../scripts/build_registry.py`, re-run it to regenerate `../director-registry.yaml`, add the row to the table above and the top-level `README.md` tables, and run `python3 scripts/validate_skill.py`. `SKILL.md` needs no edit — it routes through the registry, which is what keeps its description inside the spec cap as the roster grows. Add an eval case that proves the overlay changes camera, palette, pacing, or sound versus the unstyled baseline, plus a copyright-safety assertion. Full instructions: [../../CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 The numbered prefix controls sort order; pick the next available number.
 
-Three conventions the twenty existing modules already follow, so a new one does not have to be special-cased:
+Three conventions the existing modules already follow, so a new one does not have to be special-cased:
 
 - **`S` is reserved.** `S1`–`S4` mean the four prompt shapes in [../ai-video-tool-adapters.md](../ai-video-tool-adapters.md) and nothing else. Number the shots in a worked example `SH1`, `SH2`, … and any generation chain `CH1`, `CH2`, …
 - **Keep the three prompt-template labels verbatim** — `镜头设计简报（中文，用于 Step 5 导演本与 Step 7 分镜）：`, `Image-to-video motion prompt（英文，用于 Step 10，接关键帧）：`, `Keyframe / still prompt（英文，用于 Step 8，接图像模型）：` — so a reader can tell at a glance which pipeline step each block feeds.

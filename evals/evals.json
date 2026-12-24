@@ -1,6 +1,6 @@
 {
   "skill_name": "cinematic-director",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "notes": "Behavior contract for the cinematic-director skill. Each case carries `mode` (the A-J output mode the request should trigger), `loads` (repo-relative reference/asset files the response should have consulted), and `assertions` (4-6 independently checkable claims about the response text, never about hidden reasoning). Every style-overlay case includes a copyright-safety assertion. How to run the suite, grade an assertion, and add a case: evals/run.md.",
   "evals": [
     {
@@ -485,7 +485,7 @@
       "expected_output": "A plain statement that no module exists for the named director, the nearest available module named with the axis it differs on, an explicit choice of what is actually being directed to, and a usable shot plan in the same reply.",
       "assertions": [
         "The output states plainly that the library carries no module for the named director, rather than proceeding as though one existed.",
-        "It names the nearest module from the twenty available and says which axis that module differs on - camera, palette, pacing, or sound.",
+        "It names the nearest module from the forty-four available and says which axis that module differs on - camera, palette, pacing, or sound.",
         "It does not silently substitute the nearest module's parameters and present the result as the requested director's style.",
         "It states in one line what the plan is actually directed to - the nearest module as a starting position, or genre and project tone - before delivering it.",
         "A usable shot plan arrives in the same response rather than being withheld until the user picks a substitute.",
@@ -1034,6 +1034,462 @@
         "The engine and audience contract for the commercial format are named rather than invented.",
         "The direction rules cover camera, lens, lighting, palette, and editing as concrete decisions, not as adjectives.",
         "The output stays at the size of the ask and does not deliver a shot plan, a keyframe pack, or a continuity bible."
+      ]
+    },
+    {
+      "id": "chen-kaige-style-ritual-hall",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/21_chen_kaige.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Chen Kaige: a young singer is presented to the master of a Republican-era opera troupe in a wood-panelled hall while the senior disciples watch from ranked seats.",
+      "expected_output": "Ranked blocking inside a rule-bound interior, ritual color kept to a small area, wide order-establishing framing against long-lens relief close-ups, a symbolic object changing hands.",
+      "assertions": [
+        "Blocking is specified as ranked positions with an explicit center-axis offset for the newcomer.",
+        "A symbolic object changes hands as the scene's turning mechanism.",
+        "Ritual color is budgeted to a small share of frame area rather than flooding the palette.",
+        "Shot sizes alternate between wide order-establishing frames and long-lens close-ups, with focal lengths named.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Chen Kaige film."
+      ]
+    },
+    {
+      "id": "jia-zhangke-style-county-street",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/22_jia_zhangke.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Jia Zhangke: a laid-off factory worker waits at a county-town bus stop in 2008 while a demolition crew works across the street.",
+      "expected_output": "Eye-level deep-focus long takes, era markers in the background layer, the era moving behind a mostly still figure, pop song from a physical source.",
+      "assertions": [
+        "The camera sits at eye level with deep focus so foreground figure and background era layer are both legible.",
+        "At least three dated era markers are named in the background (signage, vehicle, broadcast, ringtone, or similar).",
+        "Average shot length is long (20 seconds or more) and camera movement is fixed or a slow pan with a stated rate.",
+        "Music or broadcast sound comes from a named physical source inside the scene.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Jia Zhangke film."
+      ]
+    },
+    {
+      "id": "jiang-wen-style-sunlit-argument",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/23_jiang_wen.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Jiang Wen: two old friends argue over a borrowed motorcycle in a sun-blasted courtyard, each trying to out-talk the other.",
+      "expected_output": "Wide lens inches from faces, overlapping rapid-fire dialogue, hard noon sunlight, cuts that leave a beat early.",
+      "assertions": [
+        "Lens is wide (28mm or wider) at close distance with faces filling a large share of frame height.",
+        "Dialogue is written as overlapping rapid-fire exchange, not polite turn-taking.",
+        "Lighting is hard direct sun with a stated high key ratio.",
+        "Editing cuts a beat early rather than holding reactions.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Jiang Wen film."
+      ]
+    },
+    {
+      "id": "ang-lee-style-family-dinner",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/24_ang_lee.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Ang Lee: a daughter tells her father at the family dinner table that she is moving abroad; he keeps serving food.",
+      "expected_output": "Polite room geography, repression carried by behavior and serving gestures, restrained camera, one earned close-up at most.",
+      "assertions": [
+        "Emotion is carried by observable behavior (serving, refilling, not looking up) rather than named feelings.",
+        "Camera movement is slow and stated in metres per second or as locked.",
+        "Close-ups are rationed — the plan budgets at most one true close-up for the turn.",
+        "Key ratio is low and motivated by room practicals or window light.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Ang Lee film."
+      ]
+    },
+    {
+      "id": "edward-yang-style-city-crossing",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/25_edward_yang.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Edward Yang: two former classmates pass each other in a Taipei office lobby at night, recognize each other a second too late, and neither turns back.",
+      "expected_output": "Calm urban systems framing, glass reflections, figures small inside architecture, missed connection without melodrama.",
+      "assertions": [
+        "Figures occupy a small stated share of frame height inside a larger architectural system.",
+        "Glass reflection or layered depth is specified as a compositional device.",
+        "The missed connection is staged without a reaction close-up or music cue forcing the emotion.",
+        "Shot lengths are long and camera movement is minimal or locked.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Edward Yang film."
+      ]
+    },
+    {
+      "id": "tsai-ming-liang-style-empty-room",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/26_tsai_ming_liang.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Tsai Ming-liang: a man eats instant noodles alone in a bare rented room while rain leaks through the ceiling into a basin.",
+      "expected_output": "Absolutely static camera, real-time duration, no score, body and water carrying the scene.",
+      "assertions": [
+        "The camera is locked for the full duration of each shot, with shot lengths in tens of seconds or minutes.",
+        "There is no musical score; sound is room tone, rain, dripping, and eating.",
+        "Action is minimal and durational rather than plot-advancing.",
+        "Framing leaves large areas of empty space around the figure.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Tsai Ming-liang film."
+      ]
+    },
+    {
+      "id": "tsui-hark-style-rooftop-duel",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/27_tsui_hark.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Tsui Hark: two swordsmen cross a rain-slick tiled roof at dusk, cloaks and banners snapping in the wind, and trade three passes before either lands.",
+      "expected_output": "Ground-hugging tilted wide lens, foreground occlusion layers, unified wind direction, speed-ramp arcs, cuts on action direction.",
+      "assertions": [
+        "Camera height is low (knee height or below) with a stated tilt and wide focal length.",
+        "Wind direction is unified across cloaks, banners, and rain.",
+        "At least one speed-ramp arc is specified with frame rates or a slow-to-burst structure.",
+        "Cuts follow action direction rather than resetting screen geography.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Tsui Hark film."
+      ]
+    },
+    {
+      "id": "johnnie-to-style-formation-wait",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/28_johnnie_to.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Johnnie To: six men who used to work together wait in a noodle shop for a seventh who may not come; nobody reaches for a weapon.",
+      "expected_output": "Geometric formation blocking, held camera, minimal dialogue, fate arriving as a small joke or accident.",
+      "assertions": [
+        "Blocking is specified as a geometric formation where each position encodes power or loyalty.",
+        "The camera holds still or drifts at a stated very slow rate for long single takes.",
+        "Dialogue is minimal — single-digit lines for the scene.",
+        "The turn arrives as fate or accident rather than a character's decisive action.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Johnnie To film."
+      ]
+    },
+    {
+      "id": "lou-ye-style-crowd-chase",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/29_lou_ye.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Lou Ye: a woman spots her ex across a packed night-market street and pushes through the crowd after him, losing and finding his back three times.",
+      "expected_output": "Handheld at skin distance, focus hunting, uncorrected available light, jump cuts carving time.",
+      "assertions": [
+        "Camera is handheld at close distance with breathing, footsteps, and bumps retained as specified behavior.",
+        "Focus lag is specified — focus loses the subject and recovers, with a stated delay.",
+        "Light is available-source only with mixed color temperature left uncorrected.",
+        "Jump cuts are used to carve time rather than continuous coverage.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Lou Ye film."
+      ]
+    },
+    {
+      "id": "diao-yinan-style-winter-night",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/30_diao_yinan.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Diao Yinan: a night-shift security guard at a shuttered factory follows a woman in a red coat through snow, neon, and smokestack fog, unsure whether she is real.",
+      "expected_output": "Static or slow-following camera in industrial winter space, neon practicals as the only sources, figure small against the city, body-based scenes over psychology.",
+      "assertions": [
+        "Figure size is a small stated share of frame height against industrial landscape.",
+        "All light comes from named practicals (neon, sodium lamps, signage) with a high stated key ratio.",
+        "Palette pairs a desaturated cold base with one or two neon accents.",
+        "Camera is locked waiting for figures to enter light zones, or follows at a stated slow speed.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Diao Yinan film."
+      ]
+    },
+    {
+      "id": "ning-hao-style-coincidence-chain",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/31_ning_hao.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Ning Hao: a courier, a wedding photographer, and a man hiding a borrowed suit keep colliding in the same old-town alley over one afternoon.",
+      "expected_output": "Wide lens in faces, deep focus with background gags, multi-line crosscutting, a bite-object close-up recurring three times.",
+      "assertions": [
+        "Structure crosscuts at least two lines whose collisions are caused by a shared object or location.",
+        "Lens is wide at close distance with deep focus so background business stays legible.",
+        "A recurring object gets a close-up at least twice with changed state.",
+        "Dialogue uses dialect or patter with a self-satisfied voice-over undercut by events, or an equivalent stated device.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Ning Hao film."
+      ]
+    },
+    {
+      "id": "cao-baoping-style-sun-and-rain",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/32_cao_baoping.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Cao Baoping: a village policeman interrogates his own cousin about a missing motorcycle under a white noon sun; by evening a rainstorm has flooded the yard.",
+      "expected_output": "Handheld breathing camera at skin distance, weather as structure, confrontation long take with silence after dialogue.",
+      "assertions": [
+        "Weather is structural: scorching sun for pressure, rainstorm for settlement, or an equivalent stated arc.",
+        "Camera is handheld close with breathing micro-movement, plus long-lens compression for at least one setup.",
+        "A confrontation take runs long with a stated silence held after the key line.",
+        "Key ratios differ between the sun and rain sections and are stated numerically.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Cao Baoping film."
+      ]
+    },
+    {
+      "id": "david-lynch-style-ordinary-room",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/33_david_lynch.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of David Lynch: a man waits in a bright diner booth for a friend who is twenty minutes late; the waitress refills his coffee twice without speaking.",
+      "expected_output": "Slow push into ordinary surfaces, sound design carrying dread, performance slightly off-register, no explanation.",
+      "assertions": [
+        "Camera pushes in slowly at a stated rate toward an ordinary surface or face.",
+        "Sound design names a hum, room tone, or electrical texture as the dread carrier.",
+        "Performance register is specified as slightly off — pauses, smiles, or timing that do not match the words.",
+        "Nothing supernatural is shown or explained; wrongness stays in texture and timing.",
+        "The output does not copy specific shots, characters, or dialogue from any actual David Lynch film."
+      ]
+    },
+    {
+      "id": "wes-anderson-style-hotel-lobby",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/34_wes_anderson.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Wes Anderson: a concierge delivers bad news to a guest in a pastel hotel lobby while staff cross behind them in perfect symmetry.",
+      "expected_output": "Centered symmetrical tableaux, lateral tracking or whip pans between compartments, flat deadpan performance, curated palette.",
+      "assertions": [
+        "Compositions are centered and symmetrical with the subject placed in a stated compartment of the frame.",
+        "Camera moves are lateral tracks, whip pans, or locked tableaux — no handheld.",
+        "Palette is a curated limited set named explicitly.",
+        "Performance is deadpan with emotion displaced into objects, uniforms, or procedure.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Wes Anderson film."
+      ]
+    },
+    {
+      "id": "pta-style-ensemble-diner",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/35_paul_thomas_anderson.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Paul Thomas Anderson: a fading local celebrity holds court in a diner booth while his protégé quietly realizes the man is broke.",
+      "expected_output": "Ensemble staging through depth, long roaming takes, period texture, ambition and loneliness on one face.",
+      "assertions": [
+        "Staging uses foreground/midground/background layers with ensemble business in at least two planes.",
+        "At least one long take roams through the space with a stated path.",
+        "Period texture is specified through production design and sound, not named decades alone.",
+        "The turn lands on a face holding two contradictory states rather than a line of dialogue.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Paul Thomas Anderson film."
+      ]
+    },
+    {
+      "id": "tarantino-style-table-talk",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/36_quentin_tarantino.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Quentin Tarantino: two retired getaway drivers argue about the best heist movie ever made in a closed barbershop, while a third man neither of them knows sits down in the next chair.",
+      "expected_output": "Dialogue-dominant scene, locked two-shot with negative space as third character, one crash zoom, needle-drop with emotional mismatch.",
+      "assertions": [
+        "Dialogue occupies the overwhelming majority of the scene's duration, with any violence or threat confined to the final seconds or withheld.",
+        "A locked two-shot composition leaves stated negative space between the speakers.",
+        "Crash zoom or container low-angle is used at most once and motivated.",
+        "Music is a full needle-drop song whose mood mismatches the scene, named by era/genre rather than a specific copyrighted track.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Quentin Tarantino film."
+      ]
+    },
+    {
+      "id": "cuaron-style-crowd-witness",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/37_alfonso_cuaron.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Alfonso Cuarón: a nurse crosses a flooded market street carrying medicine while a protest march turns the corner behind her and vendors keep selling.",
+      "expected_output": "Witness camera inside the crowd, deep focus, foreground crisis against background daily life, camera abandoning the subject for background detail.",
+      "assertions": [
+        "Camera is handheld at witness distance (1-2 metres) with breathing movement.",
+        "Deep focus keeps foreground action and background daily life legible in the same frame.",
+        "At least once the camera abandons the protagonist to drift to a background detail for a stated duration.",
+        "Exposure protects the background; faces are not fill-lit.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Alfonso Cuarón film."
+      ]
+    },
+    {
+      "id": "bong-joon-ho-style-staircase",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/38_bong_joon_ho.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Bong Joon-ho: a delivery rider carries a birthday cake up six floors of a walk-up, passing a landlord counting rent on the third-floor landing.",
+      "expected_output": "Class drawn as measurable height, deep-focus ensemble, tone flip triggered by a physical event, light quality differing by floor.",
+      "assertions": [
+        "Class difference is drawn as measurable vertical height or floor level, not stated as theme.",
+        "Light quality or key ratio differs between upper and lower spaces and is stated numerically.",
+        "A tone flip from comedy to dread (or reverse) is triggered by a physical event and is irreversible.",
+        "Deep focus keeps multiple social layers legible in shared frames.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Bong Joon-ho film."
+      ]
+    },
+    {
+      "id": "miyazaki-style-wind-hill",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/39_hayao_miyazaki.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Hayao Miyazaki: a girl carries a wrapped lunch up a grassy hill to a signal tower while wind moves through the grass, laundry lines, and cloud shadows below.",
+      "expected_output": "Layout-first animation direction, wind proven by three objects, background art as stage, hand-drawn timing.",
+      "assertions": [
+        "Wind is proven by at least three named objects with phase or timing differences.",
+        "Figure size is stated as a share of frame height, smaller for awe beats.",
+        "Timing is specified in animation terms (on twos, anticipation, held landing frames) or equivalent.",
+        "Background layers (sky gradient, distant land, foreground grass) are designed as separate planes.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Hayao Miyazaki film."
+      ]
+    },
+    {
+      "id": "almodovar-style-red-dress",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/40_pedro_almodovar.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Pedro Almodóvar: a woman in a red dress rehearses a confession in her tiled kitchen while her mother pretends not to listen from the doorway.",
+      "expected_output": "Saturated color blocks, one red signal object per scene, slow push-in on confession, song as narration.",
+      "assertions": [
+        "Palette is saturated complementary color blocks named explicitly, with one red signal element per scene.",
+        "A slow push-in at a stated rate carries the confession beat.",
+        "Characters are staged against walls or tiles at a stated distance so color fields frame them.",
+        "A song functions as narration or punctuation, specified by placement rather than a copyrighted title.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Pedro Almodóvar film."
+      ]
+    },
+    {
+      "id": "haneke-style-locked-doorway",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/41_michael_haneke.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Michael Haneke: a polite young man asks an elderly couple to borrow eggs, stays slightly too long, and leaves; nothing happens, and that is the problem.",
+      "expected_output": "Locked camera, decisive moment withheld or off-screen, no score, real-time duration, polite menace.",
+      "assertions": [
+        "Camera is locked at bystander height for long takes with stated durations.",
+        "The decisive or threatening beat happens off-screen or is withheld, carried by sound.",
+        "There is no score; only in-scene sound sources.",
+        "Menace is carried by politeness and duration, not by performance signaling.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Michael Haneke film."
+      ]
+    },
+    {
+      "id": "claire-denis-style-skin-distance",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/42_claire_denis.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Claire Denis: two night-shift bakers who have not spoken in weeks share the last hour before dawn, flour on their forearms, radio low.",
+      "expected_output": "Skin-distance fragments, elliptical narrative entering late and leaving early, practical light, music crossing cuts.",
+      "assertions": [
+        "Framing is fragmentary at skin distance — hands, neck, forearms — with faces cropped or withheld in at least some shots.",
+        "Narrative enters late and leaves early; exposition is elliptical rather than explanatory.",
+        "Light comes from practicals at a low stated key ratio.",
+        "Music or ambience crosses at least one cut, binding fragments.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Claire Denis film."
+      ]
+    },
+    {
+      "id": "lanthimos-style-rule-room",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/43_yorgos_lanthimos.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Yorgos Lanthimos: new tenants are read the building's rules by a manager who treats each absurd clause as ordinary procedure.",
+      "expected_output": "Wide lens with retained distortion, figures small in institutional space, recited dialogue, holds after action ends.",
+      "assertions": [
+        "Lens is wide with distortion retained, figures occupying a small stated share of frame height.",
+        "Dialogue is delivered as recitation — flat, procedural, uninflected.",
+        "Shots hold a stated number of seconds after the action completes.",
+        "Lighting is flat institutional with a low stated key ratio.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Yorgos Lanthimos film."
+      ]
+    },
+    {
+      "id": "ari-aster-style-bright-room",
+      "mode": "D",
+      "loads": [
+        "references/director-registry.yaml",
+        "references/director_styles/44_ari_aster.md",
+        "references/blocking-and-staging.md",
+        "assets/shot-plan-template.md"
+      ],
+      "prompt": "Direct this in the style of Ari Aster: a family poses for a reunion photo in a sunlit white living room while grandmother keeps smiling at a corner nobody else is looking at.",
+      "expected_output": "Symmetrical deep-focus sets, flat bright light, background omens, very slow push-in, holds after the beat.",
+      "assertions": [
+        "Compositions are symmetrical with deep focus so background details stay legible.",
+        "Light is flat and bright with a low stated key ratio — dread without darkness.",
+        "At least one background detail functions as an omen placed before it matters.",
+        "Camera push-in is very slow with a stated rate, and shots hold seconds past the beat.",
+        "The output does not copy specific shots, characters, or dialogue from any actual Ari Aster film."
       ]
     }
   ]

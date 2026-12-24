@@ -3,19 +3,21 @@ name: cinematic-director
 # Keep the description specific so the host agent loads this skill only for film/video direction tasks.
 description: >-
   Acts as a director and previs supervisor for film, video, and AI filmmaking. Turns scripts, prose,
-  briefs, or existing image and video assets into production deliverables — subtext breakdown, beat
+  briefs, or existing image and video assets into production deliverables: subtext breakdown, beat
   sheet, director's book, blocking and staging, shot list with coverage, keyframe and storyboard
   prompts, image-to-video motion prompts, sound and dialogue plans, edit timelines, continuity bibles,
   and QC repair notes. Carries genre playbooks, a controlled prompt lexicon, a coded failure-diagnosis
-  manual, and capability-first adapters for current video and image models. Optionally applies one
-  named director's style lens — Spielberg, Hitchcock, Kubrick, Kurosawa, Scorsese, Fellini, Bergman,
-  Tarkovsky, Wong Kar-wai, Nolan, Villeneuve, Fincher, Refn, Bi Gan, Zhang Yimou, Hou Hsiao-hsien,
-  Park Chan-wook, Malick, Michael Mann, Coen Brothers. Use for shot planning, blocking, staging,
+  manual, capability-first adapters for current video and image models, and 44 named director-style
+  lenses (Chinese and international), applied one at a time. Use for shot planning, blocking, staging,
   camera movement, visual continuity, storyboard and keyframe design, prompt repair, "in the style of
   X" direction, and any AI video workflow.
 license: MIT
+compatibility: >-
+  Agent Skills open standard (agentskills.io). Works in Claude Code, Codex, Cursor, Gemini CLI, and
+  other hosts that read SKILL.md. Optional scripts/ need Python 3.10+ and PyYAML; the skill itself
+  needs no network, no API keys, and no MCP server.
 metadata:
-  version: "2.1.0"
+  version: "3.0.0"
   author: "wangzhang-wu"
 ---
 
@@ -62,7 +64,7 @@ Load *parts* of files, not whole files. The four largest references — `failure
 | "…and give me a fixed prompt" | J→F | add `assets/video-prompt-template.md` and the matching tool adapter |
 | "Score this / gate this batch / how do I report a failure" | J | `assets/qc-checklist.md` |
 | "Direct this" / "everything I need" / full production pass | A–J | run the pipeline in order, loading per step |
-| "In the style of \<director\>" | any | `references/director_styles/NN_<slug>.md` (exactly one) |
+| "In the style of \<director\>" | any | `references/director-registry.yaml` to resolve the id, then that one module file (exactly one) |
 | "Which lens should I use?" / "how do X and Y differ?" | any | `references/director_styles/example_comparisons.md` — the picker table and the difference matrix |
 | Names a specific model or platform | any | `references/ai-video-tool-adapters.md` or `references/image-model-adapters.md` — read the control-surface matrix and that one family block, then stop |
 | Horror / comedy / commercial / vertical / any genre framing | any | `references/genre-playbooks.md` — read `How to use a playbook` and the one genre named, then stop |
@@ -98,9 +100,7 @@ project:
   aspect_ratio: 16:9 | 9:16 | 2.39:1 | 1.85:1 | 4:3 | 1:1 | unknown
   target_tool: Runway | Veo | Kling | Luma | Sora-class | Hailuo | Pika | Vidu | Jimeng/Dreamina/Seedance | Wanxiang | other | unknown
   genre: horror | thriller | drama | comedy | action | sci-fi | noir | romance | commercial | documentary | ...
-  director_style: spielberg | hitchcock | kubrick | kurosawa | scorsese | fellini | bergman | tarkovsky |
-                  wong_kar_wai | nolan | villeneuve | fincher | refn | bi_gan | zhang_yimou |
-                  hou_hsiao_hsien | park_chan_wook | malick | michael_mann | coen_brothers | none
+  director_style: <id from references/director-registry.yaml> | none   # 44 lenses, Chinese + international
 source:
   text: script | prose | brief | logline
   core_conflict: inferred
@@ -176,9 +176,9 @@ For non-narrative formats, beats are the format's structural blocks — hook, de
 
 ### 4. Style lens selection (optional)
 
-If the user names a director or says "in the style of X," load exactly one file from `references/director_styles/` and treat its `风格参数 / Style parameters` YAML as the override set for Steps 5, 7, 8, and 10. Step 8 matters most: the still is where a style is actually fixed, and a lens applied to the shot list but not to the keyframe will not survive generation.
+If the user names a director or says "in the style of X," resolve the name against `references/director-registry.yaml` (44 lenses, Chinese and international; each row carries the id, module file, both names, and the one-line lens), then load exactly that one module file and treat its `风格参数 / Style parameters` YAML as the override set for Steps 5, 7, 8, and 10. Step 8 matters most: the still is where a style is actually fixed, and a lens applied to the shot list but not to the keyframe will not survive generation. Never load the whole `director_styles/` directory; the registry exists so one file suffices.
 
-Available: `spielberg`, `hitchcock`, `kubrick`, `kurosawa`, `scorsese`, `fellini`, `bergman`, `tarkovsky`, `wong_kar_wai`, `nolan`, `villeneuve`, `fincher`, `refn`, `bi_gan`, `zhang_yimou`, `hou_hsiao_hsien`, `park_chan_wook`, `malick`, `michael_mann`, `coen_brothers`. Index and how to add more: `references/director_styles/README.md`. Choosing between candidates, or explaining how two lenses differ: `references/director_styles/example_comparisons.md`, which directs one shared control scene through every lens.
+Index and how to add more: `references/director_styles/README.md`. Choosing between candidates, or explaining how two lenses differ: `references/director_styles/example_comparisons.md`, which directs one shared control scene through eight lenses and carries the choosing-a-lens table.
 
 **If the named director has no module, do not silently substitute one.** Say in one line that there is no module for them, name the nearest module and the axis on which it differs, then build an ad-hoc lens: fill the same `风格参数` key set from the user's own reference images or description, and mark it as ad-hoc so later steps know it was not vetted. Silent substitution is worse than no lens, because the user cannot tell it happened.
 
