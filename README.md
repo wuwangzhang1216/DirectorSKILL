@@ -39,25 +39,6 @@ v2 knew the craft. v3 scales the roster and speaks the open standard.
 
 New Chinese lenses: Chen Kaige, Jia Zhangke, Jiang Wen, Ang Lee, Edward Yang, Tsai Ming-liang, Tsui Hark, Johnnie To, Lou Ye, Diao Yinan, Ning Hao, Cao Baoping. New international lenses: David Lynch, Wes Anderson, Paul Thomas Anderson, Quentin Tarantino, Alfonso Cuarón, Bong Joon-ho, Hayao Miyazaki, Pedro Almodóvar, Michael Haneke, Claire Denis, Yorgos Lanthimos, Ari Aster. Every module follows the same structure and directs the same control scene, so all 44 read as 44 answers to one question.
 
-## What's new in 2.0
-
-v1 knew the vocabulary of directing. v2 knows the craft behind it.
-
-| | v1.2 | v2.0 |
-|---|---|---|
-| Pipeline | 10 steps | 13 steps — adds intake/scope, sound & dialogue, edit & assembly |
-| Output modes | 6 | 10 — adds beat sheet, director's book, sound plan, edit plan |
-| Reference files | 4 | 13 |
-| Director lenses | 14 | 20 |
-| Templates | 4 | 8, all with filled worked examples |
-| Context strategy | load everything | routing table — depth moved behind it, so `SKILL.md` loads one file set per request instead of all of them |
-| Tool handling | six named adapters | capability-first routing + four prompt shapes + twelve adapter families |
-| Failure handling | a checklist | coded manual F1–F19, cost ladder, three-strike rule |
-
-Also new: lens and focal-length psychology, lighting ratios, continuity geometry (axis of action, the 30° rule, screen direction, eyeline match) with the AI-specific problem that a video model has no idea where the last shot put the camera, a staging-geometry library, per-genre playbooks, a controlled prompt lexicon with an EN↔中文 term table, and the operational side — shot difficulty scoring, retry budgets, versioning, and handoff.
-
-See [CHANGELOG.md](CHANGELOG.md) for the full list. The step renumbering (10→13) and mode renumbering (A–F→A–J) are breaking changes.
-
 ## Architecture
 
 ```text
@@ -135,8 +116,6 @@ Check which version you are running — `metadata.version` in the installed `SKI
 ```bash
 grep -A2 '^metadata:' ~/.claude/skills/cinematic-director/SKILL.md
 ```
-
-2.0.0 renamed and extended the output-mode letters (A–F became A–J) and the pipeline steps (10 became 13). An older checkout answers with the old letters, so a mode this README documents — H, I, J — looks as though the skill simply does not have it. That symptom means you are on 1.x. Pull, then reload the host agent.
 
 ## Quick start
 
@@ -361,25 +340,6 @@ v2 掌握的是手艺，v3 把阵容扩满并说开放标准的话。
 
 新增中国导演：陈凯歌、贾樟柯、姜文、李安、杨德昌、蔡明亮、徐克、杜琪峰、娄烨、刁亦男、宁浩、曹保平。新增国际导演：大卫·林奇、韦斯·安德森、保罗·托马斯·安德森、昆汀·塔伦蒂诺、阿方索·卡隆、奉俊昊、宫崎骏、佩德罗·阿莫多瓦、迈克尔·哈内克、克莱尔·德尼、欧格斯·兰斯莫斯、阿里·艾斯特。每个模块结构相同、导演同一场控制场景，44 个文件就是对同一个问题的 44 种回答。
 
-## 2.0 有什么新东西
-
-v1 掌握的是导演的词汇，v2 掌握的是词汇背后的手艺。
-
-| | v1.2 | v2.0 |
-|---|---|---|
-| 流水线 | 10 步 | 13 步——新增需求梳理、声音与对白、剪辑与合成 |
-| 输出模式 | 6 种 | 10 种——新增节拍表、导演书、声音方案、剪辑方案 |
-| 参考文件 | 4 个 | 13 个 |
-| 导演风格 | 14 位 | 20 位 |
-| 模板 | 4 个 | 8 个，全部带已填好的实例 |
-| 上下文策略 | 全量加载 | 路由表——深度内容移到路由表之后，`SKILL.md` 每次只加载一个请求需要的文件集，而不是全部 |
-| 工具处理 | 6 个具名适配器 | 能力优先路由 + 4 种提示词形态 + 12 个适配器家族 |
-| 失败处理 | 一张清单 | 编码手册 F1–F19、成本阶梯、三振规则 |
-
-另外新增：焦距心理学、光比、连贯性几何（动作轴线、30 度规则、画面方向、视线匹配）以及"视频模型根本不知道上一镜机位在哪"这个 AI 专属难题的解法、调度几何库、类型片手册、受控提示词词库（含中英术语对照表），以及运营侧内容——镜头难度评分、重试预算、版本管理和交付包。
-
-完整列表见 [CHANGELOG.md](CHANGELOG.md)。步骤重编号（10→13）与模式重编号（A–F→A–J）是破坏性变更。
-
 ## 架构
 
 ```text
@@ -457,8 +417,6 @@ cd ~/.claude/skills/cinematic-director && git pull
 ```bash
 grep -A2 '^metadata:' ~/.claude/skills/cinematic-director/SKILL.md
 ```
-
-2.0.0 重命名并扩展了输出模式字母（A–F 变成 A–J）和流水线步骤（10 步变成 13 步）。旧检出只会用旧字母作答，于是本 README 写着的模式——H、I、J——看起来就像这个 skill 根本没有。出现这个症状就说明你还在 1.x：pull 一次，再重新加载宿主 agent。
 
 ## 快速开始
 
